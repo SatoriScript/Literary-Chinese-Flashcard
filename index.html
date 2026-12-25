@@ -1,322 +1,1613 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buddhist Chinese Flashcards & Tracing</title>
-    <!-- Load HanziWriter library for stroke order and tracing -->
-    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
-    <style>
-        :root {
-            --primary: #4a90e2;
-            --bg: #f5f7fa;
-            --card-bg: #ffffff;
-            --text: #333333;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .app-container {
-            display: flex;
-            flex-direction: row;
-            gap: 30px;
-            max-width: 900px;
-            width: 100%;
-        }
-        /* Left Pane: Flashcard */
-        .left-pane, .right-pane {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h2 { margin-top: 0; font-size: 1.2rem; color: #666; }
-        
-        .scene {
-            width: 300px;
-            height: 300px;
-            perspective: 1000px;
-            margin-bottom: 20px;
-            cursor: pointer;
-        }
-        .card {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-        }
-        .card.is-flipped { transform: rotateY(180deg); }
-        .card__face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 15px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            background: white;
-            border: 2px solid #e1e4e8;
-            padding: 20px;
-            box-sizing: border-box;
-            text-align: center;
-        }
-        .card__face--front { font-size: 4rem; font-weight: bold; }
-        .card__face--back { transform: rotateY(180deg); padding: 10px; }
-        .pinyin { font-size: 1.8rem; color: var(--primary); margin-bottom: 10px; }
-        .meaning { font-size: 1.1rem; overflow-y: auto; max-height: 180px; }
-        
-        .controls { display: flex; gap: 10px; margin-bottom: 10px; }
-        button {
-            padding: 10px 20px;
-            font-size: 1rem;
-            border: none;
-            border-radius: 8px;
-            background-color: var(--primary);
-            color: white;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover { background-color: #357abd; }
-        button:active { transform: scale(0.98); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Literary Buddhist Chinese Flashcards — Leipzig &amp; RYI</title>
 
-        /* Right Pane: Tracing */
-        #character-target {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            min-height: 200px;
-            align-items: center;
-        }
-        .writer-box {
-            border: 2px dashed #ccc;
-            border-radius: 8px;
-            background: #fff;
-            /* Prevents scrolling while tracing on mobile */
-            touch-action: none; 
-        }
+  <!-- Google Fonts: Noto Serif TC, Lora & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 
-        @media (max-width: 768px) {
-            .app-container { flex-direction: column; }
-            .scene { width: 100%; max-width: 300px; }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF7F0',
+            surface: '#FFFDF8',
+            ink: '#231F20',
+            slatewarm: '#5C5346',
+            cinnabar: '#9E2A2B',
+            'cinnabar-dark': '#7F2021',
+            jade: '#2D6A4F',
+            'jade-dark': '#1F4E39',
+            ochre: '#B07D2B',
+            'ochre-dark': '#8F631F',
+            borderwarm: '#E3D9C6',
+          },
+          fontFamily: {
+            serifTC: ['"Noto Serif TC"', '"Songti TC"', 'serif'],
+            display: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
         }
-    </style>
+      }
+    };
+  </script>
+
+  <!-- HanziWriter CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+
+  <style>
+    /* 3D Flashcard Flip Animation */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Traditional 米字格 (Mi Zi Ge) Grid Box for HanziWriter */
+    .mizige-box {
+      position: relative;
+      background-color: #FFFDF8;
+      background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(158, 42, 43, 0.25) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(158, 42, 43, 0.25) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(158, 42, 43, 0.14) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(158, 42, 43, 0.14) 50%, transparent calc(50% + 0.5px));
+      border: 1.5px dashed rgba(158, 42, 43, 0.55);
+      border-radius: 0.75rem;
+    }
+
+    /* Target term highlight inside example sentence */
+    .highlight-term {
+      color: #9E2A2B;
+      background-color: rgba(158, 42, 43, 0.1);
+      padding: 0.05rem 0.25rem;
+      border-radius: 0.25rem;
+      font-weight: 700;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7F0; }
+    ::-webkit-scrollbar-thumb { background: #D8CEB6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B9AC91; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #9E2A2B;
+      outline-offset: 2px;
+    }
+  </style>
 </head>
-<body>
+<body class="bg-parchment text-ink font-sans min-h-screen antialiased flex flex-col">
 
-<div class="app-container">
-    <!-- Left Pane -->
-    <div class="left-pane">
-        <h2>Vocabulary</h2>
-        <div class="scene" id="scene">
-            <div class="card" id="card">
-                <div class="card__face card__face--front" id="card-front"></div>
-                <div class="card__face card__face--back">
-                    <div class="pinyin" id="card-pinyin"></div>
-                    <div class="meaning" id="card-meaning"></div>
-                </div>
+  <!-- Toast Notification Container (No alert()/confirm()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-surface border border-borderwarm rounded-2xl shadow-xl max-w-sm w-full p-6">
+      <h3 class="font-display text-xl font-semibold text-ink mb-2" id="confirmTitle">Reset Tab Progress?</h3>
+      <p class="text-sm text-slatewarm mb-6 leading-relaxed" id="confirmMessage"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium border border-borderwarm text-ink hover:bg-parchment transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-cinnabar text-white hover:bg-cinnabar-dark transition">Reset Tab</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON Import -->
+  <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Header -->
+  <header class="bg-surface/95 backdrop-blur border-b border-borderwarm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-0">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-cinnabar text-white font-serifTC font-bold text-lg shadow-sm shrink-0">經</span>
+            <div>
+              <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink leading-tight">Literary Buddhist Chinese Flashcards</h1>
+              <p class="text-xs text-slatewarm">Classical syntax, vocabulary &amp; stroke-order practice</p>
             </div>
+          </div>
         </div>
-        <div class="controls">
-            <button onclick="prevCard()">&#8592; Prev</button>
-            <button onclick="flipCard()">Flip</button>
-            <button onclick="nextCard()">Next &#8594;</button>
-        </div>
-    </div>
 
-    <!-- Right Pane -->
-    <div class="right-pane">
-        <h2>Stroke Order & Tracing</h2>
-        <div id="character-target"></div>
-        <div class="controls">
-            <button onclick="animateStrokes()">Animate</button>
-            <button onclick="startQuiz()">Trace!</button>
+        <!-- Active Tab Progress Bar -->
+        <div class="flex flex-col gap-1.5 min-w-[260px] sm:min-w-[320px]">
+          <div class="flex items-center justify-between text-[11px] font-medium flex-wrap gap-x-2">
+            <span class="text-jade flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-jade"></span>
+              Mastered: <strong id="countMastered">0</strong>
+            </span>
+            <span class="text-ochre flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-ochre"></span>
+              Reviewing: <strong id="countReviewing">0</strong>
+            </span>
+            <span class="text-cinnabar flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-cinnabar"></span>
+              Learning: <strong id="countLearning">0</strong>
+            </span>
+            <span class="text-slatewarm flex items-center gap-1">
+              Unseen: <strong id="countUnseen">0</strong>
+            </span>
+          </div>
+          <div class="w-full h-2 bg-parchment rounded-full overflow-hidden flex border border-borderwarm/80">
+            <div id="barMastered" class="h-full bg-jade transition-all duration-500" style="width:0%"></div>
+            <div id="barReviewing" class="h-full bg-ochre transition-all duration-500" style="width:0%"></div>
+            <div id="barLearning" class="h-full bg-cinnabar transition-all duration-500" style="width:0%"></div>
+          </div>
         </div>
-        <p style="font-size: 0.85rem; color: #888; text-align: center;">
-            Click <strong>Animate</strong> to watch. Click <strong>Trace!</strong> to practice drawing with your mouse or finger.
-        </p>
-    </div>
-</div>
+      </div>
 
-<script>
-    // Complete Vocabulary Data Extracted from Week 03 B
-    const vocab = [
-        { char: "佛", pinyin: "fó", meaning: "Buddha; also used the transliterated form Fótuó 佛陀" },
-        { char: "教", pinyin: "jiào", meaning: "teachings" },
-        { char: "三", pinyin: "sān", meaning: "three" },
-        { char: "字", pinyin: "zì", meaning: "letters; characters" },
-        { char: "經", pinyin: "jīng", meaning: "a book; a scripture, a classic" },
-        { char: "生起", pinyin: "shēngqǐ", meaning: "arising, life, living; becoming; production; coming into existence, birth, arise" },
-        { char: "生", pinyin: "shēng", meaning: "to be born; to give birth, to produce, to bring forth, to beget" },
-        { char: "起", pinyin: "qǐ", meaning: "to arise, to begin; arising, to start" },
-        { char: "法", pinyin: "fǎ", meaning: "dharma; law, method, practice, phenomena; mental object" },
-        { char: "佛法僧", pinyin: "fó fǎ sēng", meaning: "Buddha, Dharma and Sangha (assembly)" },
-        { char: "三寶", pinyin: "sānbǎo", meaning: "Three jewels (Skt. Triratna)" },
-        { char: "界", pinyin: "jiè", meaning: "realm, sphere, environment, world; defined area or space. That which supports or sustains." },
-        { char: "法界", pinyin: "fǎjiè", meaning: "dharmadhatu" },
-        { char: "零", pinyin: "líng", meaning: "zero" },
-        { char: "一", pinyin: "yī", meaning: "one" },
-        { char: "二", pinyin: "èr", meaning: "two" },
-        { char: "四", pinyin: "sì", meaning: "four" },
-        { char: "五", pinyin: "wǔ", meaning: "five" },
-        { char: "六", pinyin: "liù", meaning: "six" },
-        { char: "七", pinyin: "qī", meaning: "seven" },
-        { char: "八", pinyin: "bā", meaning: "eight" },
-        { char: "九", pinyin: "jiǔ", meaning: "nine" },
-        { char: "十", pinyin: "shí", meaning: "ten" },
-        { char: "十一", pinyin: "shí yī", meaning: "eleven" },
-        { char: "二十一", pinyin: "èr shí yī", meaning: "twenty one" },
-        { char: "百", pinyin: "bǎi", meaning: "one hundred" },
-        { char: "一百零一", pinyin: "yī bǎi líng yī", meaning: "one hundred and one" },
-        { char: "千", pinyin: "qiān", meaning: "one thousand" },
-        { char: "萬", pinyin: "wàn", meaning: "ten thousand" },
-        { char: "億", pinyin: "yì", meaning: "hundred thousand" },
-        { char: "極", pinyin: "jí", meaning: "Literally 'extreme'" },
-        { char: "恒河沙", pinyin: "hénghéshā", meaning: "A metaphor: sands of the Ganges; as many as the sand grains in the river Ganges" },
-        { char: "阿僧祇", pinyin: "āsēngqí", meaning: "(skt. transliteration) asamkhyeya; innumerable, infinite" },
-        { char: "那由他", pinyin: "nàyóutā", meaning: "(skt. transliteration) niyuta; myriad" },
-        { char: "不可思議", pinyin: "bùkěsīyì", meaning: "Unfathomable; mysterious, wondrous (Skt. Acintya)" },
-        { char: "無量大數", pinyin: "wúliàngdàshù", meaning: "Lit: uncountably/Immeasurably, incalculably big number" },
-        { char: "無量", pinyin: "wúliàng", meaning: "uncountable, immeasurable, incalculable, inconceivable, unquantifiable" },
-        { char: "無", pinyin: "wú", meaning: "there is/there are no....without, -less" },
-        { char: "始", pinyin: "shǐ", meaning: "the beginning, to begin; only then; the preliminary Mahayana teachings on Emptiness and Consciousness only" },
-        { char: "終", pinyin: "zhōng", meaning: "end, to be finished; to die; the final Mahayana teachings of Tathagatagarbha" },
-        { char: "內", pinyin: "nèi", meaning: "inside" },
-        { char: "外", pinyin: "wài", meaning: "outside" },
-        { char: "強", pinyin: "qiǎng", meaning: "to force (o.s to do s.th); to....something with difficulty" },
-        { char: "立", pinyin: "lì", meaning: "to stand, establish; to be established" },
-        { char: "名", pinyin: "míng", meaning: "name; to be called" },
-        { char: "為", pinyin: "wéi", meaning: "is/are; to become; to make, do; to serve as; being, as...(copula verb)" },
-        { char: "性", pinyin: "xìng", meaning: "nature, essence" },
-        { char: "即", pinyin: "jí", meaning: "is identical to; immediately" },
-        { char: "法身", pinyin: "fǎshēn", meaning: "Dharma-body" },
-        { char: "身", pinyin: "shēn", meaning: "body; the tactile sense organ" },
-        { char: "因", pinyin: "yīn", meaning: "cause, because" },
-        { char: "不", pinyin: "bù", meaning: "not" },
-        { char: "覺", pinyin: "jué", meaning: "to wake up, be aware of" },
-        { char: "號", pinyin: "hào", meaning: "to be called" },
-        { char: "無明", pinyin: "wúmíng", meaning: "ignorant; ignorance (skt: avidyā)" },
-        { char: "空", pinyin: "kōng", meaning: "space; emptiness, empty, void; only, alone" },
-        { char: "色", pinyin: "sè", meaning: "form, matter; color (skt: rūpa)" },
-        { char: "現", pinyin: "xiàn", meaning: "to manifest, appear" },
-        { char: "情", pinyin: "qíng", meaning: "Sentiency (Skt. sattva); sentient beings 有情 youqing; feeling, emotion" },
-        { char: "器", pinyin: "qì", meaning: "receptacle, vessel, (Skt. bhājana, bhānda; kumbha, pātra)" },
-        { char: "分", pinyin: "fēn", meaning: "to separate, differentiate, distribute" },
-        { char: "世間", pinyin: "shìjiān", meaning: "the world; sentient beings (Skt. loka)" },
-        { char: "從", pinyin: "cóng", meaning: "from, to follow" },
-        { char: "此", pinyin: "cǐ", meaning: "this, these, here" },
-        { char: "迷", pinyin: "mí", meaning: "to be confused, get lost" },
-        { char: "則", pinyin: "zé", meaning: "[when/since/if]..., then; as a result" },
-        { char: "凡", pinyin: "fán", meaning: "worldling, a fool, an ignorant person, an unawakened person, immature being; ordinary, secular" },
-        { char: "悟", pinyin: "wù", meaning: "to understand (all of a sudden)" },
-        { char: "聖", pinyin: "shèng", meaning: "holy, noble, a holy/awakened person, an ārya" },
-        { char: "真如", pinyin: "zhēnrú", meaning: "thusness, suchness (Skt. tathata), things as they are" },
-        { char: "體", pinyin: "tǐ", meaning: "essence, substance of something. The thing in itself" },
-        { char: "須", pinyin: "xū", meaning: "must, it is necessary to" },
-        { char: "親證", pinyin: "qīnzhèng", meaning: "direct realization (Skt: sākṣāt-vkr)" },
-        { char: "親", pinyin: "qīn", meaning: "close, in person; to be close to, relatives" },
-        { char: "證", pinyin: "zhèng", meaning: "to realize, witness; proof, realization" },
-        { char: "道", pinyin: "dào", meaning: "the way, path, nirvana" },
-        { char: "成", pinyin: "chéng", meaning: "to accomplish; to become" },
-        { char: "者", pinyin: "zhě", meaning: "the one [who, which]; used after a verb to indicate a person who does the action" },
-        { char: "尊", pinyin: "zūn", meaning: "The blessed-one; excellent, superb; foremost; a sage or worthy; high; venerable" },
-        { char: "大悲", pinyin: "dàbēi", meaning: "the great compassion (skt: mahā-karuṇā)" },
-        { char: "願", pinyin: "yuàn", meaning: "first resolve, vow; to vow, make resolve firmly to...." },
-        { char: "示", pinyin: "shì", meaning: "to manifest, show, point out" },
-        { char: "誕生", pinyin: "dànshēng", meaning: "birth, being born." },
-        { char: "白言", pinyin: "bái yán", meaning: "to tell (s.o)" }
+      <!-- EXACTLY TWO PRIMARY TOP-LEVEL TABS -->
+      <nav class="flex items-end gap-1 sm:gap-2 overflow-x-auto" role="tablist" aria-label="Primary Study Decks">
+        <button id="tabLeipzig" data-tab="leipzig" role="tab" aria-selected="true"
+          class="primary-tab group relative px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-t-xl border border-b-0 transition whitespace-nowrap flex items-center gap-2">
+          <span>Leipzig Chinese Reading</span>
+          <span class="tab-badge px-2 py-0.5 rounded-full text-[11px] font-bold">77</span>
+        </button>
+        <button id="tabRyi" data-tab="ryi" role="tab" aria-selected="false"
+          class="primary-tab group relative px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-t-xl border border-b-0 transition whitespace-nowrap flex items-center gap-2">
+          <span>RYI Fall Semester 2026</span>
+          <span class="tab-badge px-2 py-0.5 rounded-full text-[11px] font-bold">227</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 w-full">
+
+    <!-- Secondary Toolbar -->
+    <section class="bg-surface border border-borderwarm rounded-2xl p-4 shadow-sm mb-6 space-y-3">
+      <!-- Top Row: Context-aware Dropdown, Search, View Toggle -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-4">
+          <label for="sectionDropdown" class="sr-only">Filter by Example or Section</label>
+          <select id="sectionDropdown" class="w-full px-3 py-2 rounded-xl text-sm font-medium border border-borderwarm bg-parchment/60 text-ink focus:bg-surface"></select>
+        </div>
+
+        <div class="md:col-span-5 relative">
+          <label for="searchInput" class="sr-only">Search vocabulary</label>
+          <svg class="w-4 h-4 text-slatewarm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="Search Hanzi, Pinyin (e.g. niepan, fa), Sanskrit, meaning…" class="w-full pl-9 pr-3 py-2 rounded-xl text-sm border border-borderwarm bg-parchment/60 text-ink placeholder:text-slatewarm/70 focus:bg-surface" />
+        </div>
+
+        <div class="md:col-span-3 flex items-center justify-end gap-2">
+          <div class="inline-flex rounded-xl bg-parchment p-1 border border-borderwarm w-full md:w-auto">
+            <button id="viewFlashcardsBtn" class="flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-sm transition">
+              Flashcards
+            </button>
+            <button id="viewTableBtn" class="flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slatewarm hover:text-ink transition">
+              Vocab List
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Status Filter Chips + Shuffle / Export / Import / Reset -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-borderwarm/70">
+        <div class="flex flex-wrap items-center gap-1.5" aria-label="Status Filter">
+          <button data-status="all" class="status-chip px-3 py-1 rounded-full text-xs font-semibold border transition">All</button>
+          <button data-status="unseen" class="status-chip px-3 py-1 rounded-full text-xs font-semibold border transition">Unseen</button>
+          <button data-status="learning" class="status-chip px-3 py-1 rounded-full text-xs font-semibold border transition">Learning</button>
+          <button data-status="reviewing" class="status-chip px-3 py-1 rounded-full text-xs font-semibold border transition">Reviewing</button>
+          <button data-status="mastered" class="status-chip px-3 py-1 rounded-full text-xs font-semibold border transition">Mastered</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shuffleBtn" title="Shuffle active deck (S)" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-borderwarm bg-surface text-ink hover:bg-parchment transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            <span id="shuffleLabel">Shuffle</span>
+          </button>
+          <button id="exportBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-borderwarm bg-surface text-ink hover:bg-parchment transition">
+            Export JSON
+          </button>
+          <button id="importBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-borderwarm bg-surface text-ink hover:bg-parchment transition">
+            Import JSON
+          </button>
+          <button id="resetTabBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-borderwarm bg-surface text-cinnabar hover:bg-cinnabar/5 transition">
+            Reset Tab
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPTY STATE -->
+    <section id="emptyState" class="hidden bg-surface border border-borderwarm rounded-2xl p-12 text-center shadow-sm">
+      <p class="font-serifTC text-4xl text-cinnabar/60 mb-3">無</p>
+      <h2 class="font-display text-xl font-semibold text-ink mb-1">No matching vocabulary found</h2>
+      <p class="text-sm text-slatewarm mb-5">Try clearing your search or switching section/status filters.</p>
+      <button id="clearFiltersBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-ink text-white hover:bg-ink/90 transition">Clear All Filters</button>
+    </section>
+
+    <!-- FLASHCARD STUDY VIEW -->
+    <section id="flashcardView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Flashcard + Controls -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- Front Display Toggles + Counter -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slatewarm hover:text-ink">
+              <input id="toggleHintPinyin" type="checkbox" class="rounded border-borderwarm accent-cinnabar" />
+              <span>Show Pinyin on Front</span>
+            </label>
+          </div>
+          <span id="cardCounter" class="font-semibold text-ink bg-surface px-2.5 py-1 rounded-lg border border-borderwarm">1 / 77</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective-1200 w-full h-[360px] sm:h-[400px]">
+          <div id="cardInner" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="Flip flashcard">
+
+            <!-- FRONT -->
+            <div class="card-face bg-surface border border-borderwarm shadow-md p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span id="frontBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-parchment text-ink border border-borderwarm">Ex. 1.1</span>
+                <span id="frontStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-parchment text-slatewarm">Unseen</span>
+              </div>
+
+              <div class="flex flex-col items-center justify-center text-center my-auto py-2">
+                <div id="frontHanzi" class="font-serifTC text-6xl sm:text-7xl md:text-8xl font-bold text-ink tracking-wider leading-tight select-text">人</div>
+                <p id="frontHintPinyin" class="hidden mt-4 text-xl sm:text-2xl font-medium text-cinnabar tracking-wide"></p>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slatewarm border-t border-borderwarm/70 pt-3">
+                <span>Click card or press <kbd class="px-1.5 py-0.5 rounded bg-parchment border border-borderwarm text-[11px] font-sans">Space</kbd> to flip</span>
+                <span id="frontIdLabel" class="font-mono text-[11px]">L01</span>
+              </div>
+            </div>
+
+            <!-- BACK -->
+            <div class="card-face card-back bg-surface border border-borderwarm shadow-md p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+              <div class="flex items-center justify-between gap-2">
+                <span id="backBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-parchment text-ink border border-borderwarm">Ex. 1.1</span>
+                <span id="backStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-parchment text-slatewarm">Unseen</span>
+              </div>
+
+              <div class="my-auto py-2 flex flex-col gap-3">
+                <div class="text-center border-b border-borderwarm/70 pb-3">
+                  <div id="backHanzi" class="font-serifTC text-4xl sm:text-5xl font-bold text-ink leading-tight">人</div>
+                  <div id="backPinyin" class="text-xl sm:text-2xl font-semibold text-cinnabar mt-1">rén</div>
+                </div>
+
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-slatewarm mb-0.5">Meaning &amp; Notes</div>
+                  <div id="backMeaning" class="text-base sm:text-lg font-medium text-ink leading-snug">man, men, people</div>
+                </div>
+
+                <div id="backExampleContainer" class="hidden bg-parchment/70 border border-borderwarm/90 rounded-xl p-3">
+                  <div class="text-[11px] uppercase tracking-wider font-semibold text-slatewarm mb-1">Example Sentence</div>
+                  <div id="backExample" class="font-serifTC text-base sm:text-lg text-ink leading-relaxed"></div>
+                </div>
+
+                <div class="text-xs text-slatewarm flex items-center justify-between pt-1">
+                  <span id="backSource">Source: Leipzig Chinese Reading</span>
+                  <span id="backIdLabel" class="font-mono">L01</span>
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-slatewarm pt-2 border-t border-borderwarm/70">
+                Click card or press <kbd class="px-1.5 py-0.5 rounded bg-parchment border border-borderwarm text-[11px]">Space</kbd> to return to front
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Rating Buttons: Still Learning (1), Reviewing (2), Mastered (3) -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="markLearningBtn" class="px-2 sm:px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-surface border-2 border-cinnabar/45 text-cinnabar hover:bg-cinnabar hover:text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Still Learning</span>
+            <kbd class="hidden sm:inline text-[10px] px-1 rounded border border-current opacity-75">1</kbd>
+          </button>
+          <button id="markReviewingBtn" class="px-2 sm:px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-surface border-2 border-ochre/45 text-ochre hover:bg-ochre hover:text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Reviewing</span>
+            <kbd class="hidden sm:inline text-[10px] px-1 rounded border border-current opacity-75">2</kbd>
+          </button>
+          <button id="markMasteredBtn" class="px-2 sm:px-3 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-surface border-2 border-jade/45 text-jade hover:bg-jade hover:text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Mastered</span>
+            <kbd class="hidden sm:inline text-[10px] px-1 rounded border border-current opacity-75">3</kbd>
+          </button>
+        </div>
+
+        <!-- Prev / Next Navigation -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="prevBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-surface border border-borderwarm text-ink hover:bg-parchment transition flex items-center justify-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+            Previous
+          </button>
+          <button id="nextBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-surface border border-borderwarm text-ink hover:bg-parchment transition flex items-center justify-center gap-1.5 shadow-sm">
+            Next
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Subtle Keyboard Shortcuts Legend -->
+        <div class="hidden sm:flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slatewarm pt-1">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">Enter</kbd> Flip</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">→</kbd> Prev / Next</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">1</kbd> Learning</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">2</kbd> Reviewing</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">3</kbd> Mastered</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-surface border border-borderwarm">S</kbd> Shuffle</span>
+        </div>
+      </div>
+
+      <!-- Right: HanziWriter 米字格 Panel -->
+      <aside class="lg:col-span-5 bg-surface border border-borderwarm rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display text-base font-semibold text-ink">Stroke Order &amp; Writing</h2>
+            <p class="text-xs text-slatewarm">Select a character to animate or trace</p>
+          </div>
+          <span class="text-xs font-serifTC text-cinnabar bg-cinnabar/10 px-2 py-0.5 rounded-md font-semibold">米字格</span>
+        </div>
+
+        <!-- Character Selector Pills -->
+        <div id="charSelector" class="w-full flex flex-wrap justify-center gap-2 mb-4 min-h-[42px]"></div>
+
+        <!-- 米字格 Box -->
+        <div class="mizige-box w-[240px] h-[240px] sm:w-[260px] sm:h-[260px] flex items-center justify-center shadow-inner overflow-hidden">
+          <div id="hanziWriterTarget" class="w-full h-full flex items-center justify-center"></div>
+          <div id="writerFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-surface/95">
+            <span id="fallbackChar" class="font-serifTC text-6xl text-ink/85 mb-2"></span>
+            <p id="fallbackMsg" class="text-[11px] text-slatewarm leading-snug mb-2">Stroke data unavailable for this variant in hanzi-writer-data.</p>
+            <button id="tryVariantBtn" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cinnabar/10 text-cinnabar hover:bg-cinnabar hover:text-white transition border border-cinnabar/30"></button>
+          </div>
+        </div>
+
+        <!-- Live Feedback -->
+        <div id="writerStatus" class="text-xs font-medium text-slatewarm mt-3 min-h-[18px] text-center"></div>
+
+        <!-- HanziWriter Controls -->
+        <div class="grid grid-cols-2 gap-2 w-full mt-4">
+          <button id="animateBtn" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-ink text-white hover:bg-ink/90 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Animate
+          </button>
+          <button id="quizBtn" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-cinnabar text-white hover:bg-cinnabar-dark transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Quiz Mode
+          </button>
+          <button id="toggleOutlineBtn" class="px-3 py-2 rounded-xl text-xs font-medium border border-borderwarm bg-parchment/60 text-ink hover:bg-parchment transition">
+            Hide Outline
+          </button>
+          <button id="resetWriterBtn" class="px-3 py-2 rounded-xl text-xs font-medium border border-borderwarm bg-parchment/60 text-ink hover:bg-parchment transition">
+            Reset
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VOCAB LIST TABLE VIEW -->
+    <section id="tableView" class="hidden bg-surface border border-borderwarm rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderwarm bg-parchment/50 flex flex-wrap items-center justify-between gap-2 text-xs text-slatewarm">
+        <span id="tableSummary">Showing 77 entries</span>
+        <span>Click any row or the Practice button to open Flashcard + Stroke order</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderwarm bg-parchment/70 text-[11px] uppercase tracking-wider text-slatewarm font-semibold">
+              <th class="py-3 px-4 cursor-pointer hover:text-ink whitespace-nowrap" data-sort="chars">Characters ⇅</th>
+              <th class="py-3 px-4 cursor-pointer hover:text-ink whitespace-nowrap" data-sort="pinyin">Pinyin ⇅</th>
+              <th class="py-3 px-4 cursor-pointer hover:text-ink" data-sort="meaning">Meaning / Notes ⇅</th>
+              <th class="py-3 px-4 cursor-pointer hover:text-ink whitespace-nowrap" data-sort="group">Group / Source ⇅</th>
+              <th class="py-3 px-4 cursor-pointer hover:text-ink whitespace-nowrap" data-sort="status">Status ⇅</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Action</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody" class="divide-y divide-borderwarm/70 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderwarm bg-surface/60 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slatewarm">
+      <p><strong>Leipzig Chinese Reading</strong> (77 entries) · <strong>RYI Fall Semester 2026</strong> (227 entries) · Progress saved locally in browser</p>
+      <p class="font-mono text-[11px] opacity-80">Key: satori_lcb_v2_progress</p>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       DATA — TAB 1: Leipzig Chinese Reading (77 unique entries, verbatim)
+    ========================================================================= */
+    const LEIPZIG_DATA = [
+      { id: "L01", chars: "人", pinyin: "rén", meaning: "man, men, people", meta: "Ex. 1.1 & 2.1", lessons: ["1", "2"], example: "人壽八萬歲。 / 佛在舍衛國祇樹花林窟與大比丘眾千二百五十人俱。" },
+      { id: "L02", chars: "壽", pinyin: "shòu", meaning: "lifespan", meta: "Ex. 1.1", lessons: ["1"], example: "人壽八萬歲。" },
+      { id: "L03", chars: "八", pinyin: "bā", meaning: "eight", meta: "Ex. 1.1", lessons: ["1"], example: "人壽八萬歲。" },
+      { id: "L04", chars: "萬", pinyin: "wàn", meaning: "ten thousand", meta: "Ex. 1.1", lessons: ["1"], example: "人壽八萬歲。" },
+      { id: "L05", chars: "歲", pinyin: "suì", meaning: "years", meta: "Ex. 1.1", lessons: ["1"], example: "人壽八萬歲。" },
+      { id: "L06", chars: "迦葉", pinyin: "Jiāshè", meaning: "(Skt. transcrip.) Kāśyapa (a Buddha of the Past). Note: Shè is an unusual pronunciation for 葉, usually pronounced yè.", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L07", chars: "佛", pinyin: "fó", meaning: "Buddha", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L08", chars: "坐", pinyin: "zuò", meaning: "to sit", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L09", chars: "尼拘律", pinyin: "níjūlǜ", meaning: "(type of tree), (Skt. transcrip.) nyagrodha", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L10", chars: "樹", pinyin: "shù", meaning: "tree", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L11", chars: "下", pinyin: "xià", meaning: "beneath", meta: "Ex. 1.2", lessons: ["1"], example: "迦葉佛坐尼拘律樹下。" },
+      { id: "L12", chars: "尸棄", pinyin: "Shīqì", meaning: "(Skt. transcrip.) Śikhin (a Buddha of the Past)", meta: "Ex. 1.3", lessons: ["1"], example: "尸棄佛有二弟子。" },
+      { id: "L13", chars: "有", pinyin: "yǒu", meaning: "to have, to possess", meta: "Ex. 1.3", lessons: ["1"], example: "尸棄佛有二弟子。" },
+      { id: "L14", chars: "二", pinyin: "èr", meaning: "two", meta: "Ex. 1.3 & 2.1", lessons: ["1", "2"], example: "尸棄佛有二弟子。 / 千二百五十人" },
+      { id: "L15", chars: "弟子", pinyin: "dìzi", meaning: "disciple", meta: "Ex. 1.3", lessons: ["1"], example: "尸棄佛有二弟子。" },
+      { id: "L16", chars: "我", pinyin: "wǒ", meaning: "I, me, mine", meta: "Ex. 1.4", lessons: ["1"], example: "我父名淨飯。" },
+      { id: "L17", chars: "父", pinyin: "fù", meaning: "father", meta: "Ex. 1.4", lessons: ["1"], example: "我父名淨飯。" },
+      { id: "L18", chars: "名", pinyin: "míng", meaning: "to be named (also noun: 'name')", meta: "Ex. 1.4", lessons: ["1"], example: "我父名淨飯。" },
+      { id: "L19", chars: "淨飯", pinyin: "Jìngfàn", meaning: "(personal name) (Skt. transl.) Śuddhodana ('pure' + 'boiled rice')", meta: "Ex. 1.4", lessons: ["1"], example: "我父名淨飯。" },
+      { id: "L20", chars: "告", pinyin: "gào", meaning: "to tell, to announce to", meta: "Ex. 1.5", lessons: ["1"], example: "佛告比丘……。" },
+      { id: "L21", chars: "比丘", pinyin: "bǐqiū", meaning: "(Skt. transcrip.) bhikṣu", meta: "Ex. 1.5 & 2.1", lessons: ["1", "2"], example: "佛告比丘……。 / 與大比丘眾千二百五十人俱。" },
+      { id: "L22", chars: "此", pinyin: "cǐ", meaning: "this, these", meta: "Ex. 1.6", lessons: ["1"], example: "此是常法。" },
+      { id: "L23", chars: "是", pinyin: "shì", meaning: "to be; this; thus (in 如是我聞, equivalent to Skt. evaṃ, not a verb)", meta: "Ex. 1.6", lessons: ["1"], example: "此是常法。 / 如是我聞。" },
+      { id: "L24", chars: "常", pinyin: "cháng", meaning: "constant, enduring, eternal", meta: "Ex. 1.6", lessons: ["1"], example: "此是常法。" },
+      { id: "L25", chars: "法", pinyin: "fǎ", meaning: "law, (Skt. transl.) dharma", meta: "Ex. 1.6", lessons: ["1"], example: "此是常法。" },
+      { id: "L26", chars: "如", pinyin: "rú", meaning: "like, as", meta: "Ex. 1.7", lessons: ["1"], example: "如是我聞。" },
+      { id: "L27", chars: "聞", pinyin: "wén", meaning: "to hear", meta: "Ex. 1.7", lessons: ["1"], example: "如是我聞。" },
+      { id: "L28", chars: "諸", pinyin: "zhū", meaning: "all", meta: "Ex. 1.8", lessons: ["1"], example: "諸比丘對……" },
+      { id: "L29", chars: "對", pinyin: "duì", meaning: "to respond, to answer", meta: "Ex. 1.8", lessons: ["1"], example: "諸比丘對……" },
+      { id: "L30", chars: "智慧", pinyin: "zhìhuì", meaning: "wisdom; insight", meta: "Ex. 1.9", lessons: ["1"], example: "智慧增益。" },
+      { id: "L31", chars: "增益", pinyin: "zēngyì", meaning: "to increase", meta: "Ex. 1.9", lessons: ["1"], example: "智慧增益。" },
+      { id: "L32", chars: "在", pinyin: "zài", meaning: "at", meta: "Ex. 2.1", lessons: ["2"], example: "佛在舍衛國祇樹花林窟與大比丘眾千二百五十人俱。" },
+      { id: "L33", chars: "舍衛", pinyin: "Shèwèi", meaning: "(Skt. transcrip.) Śrāvastī", meta: "Ex. 2.1", lessons: ["2"], example: "佛在舍衛國祇樹花林窟……" },
+      { id: "L34", chars: "國", pinyin: "guó", meaning: "kingdom", meta: "Ex. 2.1", lessons: ["2"], example: "舍衛國" },
+      { id: "L35", chars: "祇樹", pinyin: "Qíshù", meaning: "abbreviation of 祇樹給孤獨園 (Skt. Jetavana Anāthapiṇḍada-ārāma); combines transcription with translation", meta: "Ex. 2.1", lessons: ["2"], example: "祇樹花林窟" },
+      { id: "L36", chars: "花林窟", pinyin: "Huālín kū", meaning: "'Flower Copse Cave' (translit./transl. of Skt. karīrika / Pali kareri-kuṭikā)", meta: "Ex. 2.1", lessons: ["2"], example: "祇樹花林窟" },
+      { id: "L37", chars: "大", pinyin: "dà", meaning: "big, great", meta: "Ex. 2.1", lessons: ["2"], example: "與大比丘眾千二百五十人俱。" },
+      { id: "L38", chars: "與", pinyin: "yǔ", meaning: "together, with (works with 俱)", meta: "Ex. 2.1", lessons: ["2"], example: "與大比丘眾千二百五十人俱。" },
+      { id: "L39", chars: "眾", pinyin: "zhòng", meaning: "assembly", meta: "Ex. 2.1", lessons: ["2"], example: "大比丘眾" },
+      { id: "L40", chars: "千", pinyin: "qiān", meaning: "thousand", meta: "Ex. 2.1", lessons: ["2"], example: "千二百五十人" },
+      { id: "L41", chars: "百", pinyin: "bǎi", meaning: "hundred", meta: "Ex. 2.1", lessons: ["2"], example: "千二百五十人" },
+      { id: "L42", chars: "五", pinyin: "wǔ", meaning: "five", meta: "Ex. 2.1", lessons: ["2"], example: "千二百五十人" },
+      { id: "L43", chars: "十", pinyin: "shí", meaning: "ten", meta: "Ex. 2.1", lessons: ["2"], example: "千二百五十人" },
+      { id: "L44", chars: "俱", pinyin: "jù", meaning: "together", meta: "Ex. 2.1", lessons: ["2"], example: "與大比丘眾千二百五十人俱。" },
+      { id: "L45", chars: "唯", pinyin: "wéi", meaning: "only; sentence-opening particle translating Indic vocatives ('O!' / 'Hear ye!')", meta: "Ex. 2.2", lessons: ["2"], example: "唯無上尊為最奇特、神通遠達、威力弘大。" },
+      { id: "L46", chars: "無上尊", pinyin: "wúshàngzūn", meaning: "without superior, exalted one", meta: "Ex. 2.2", lessons: ["2"], example: "唯無上尊為最奇特……" },
+      { id: "L47", chars: "為", pinyin: "wéi", meaning: "to be, is", meta: "Ex. 2.2", lessons: ["2"], example: "唯無上尊為最奇特……" },
+      { id: "L48", chars: "最", pinyin: "zuì", meaning: "most", meta: "Ex. 2.2", lessons: ["2"], example: "為最奇特" },
+      { id: "L49", chars: "奇特", pinyin: "qítè", meaning: "special, remarkable", meta: "Ex. 2.2", lessons: ["2"], example: "為最奇特" },
+      { id: "L50", chars: "神通", pinyin: "shéntōng", meaning: "lit. 'divine perspicacity'; (Skt. abhijñā), divine/supernormal powers, supernormal cognitions", meta: "Ex. 2.2", lessons: ["2"], example: "神通遠達" },
+      { id: "L51", chars: "遠達", pinyin: "yuǎn dá", meaning: "far reaching", meta: "Ex. 2.2", lessons: ["2"], example: "神通遠達" },
+      { id: "L52", chars: "威力", pinyin: "wēilì", meaning: "authority, power, might", meta: "Ex. 2.2", lessons: ["2"], example: "威力弘大" },
+      { id: "L53", chars: "弘大", pinyin: "hóngdà", meaning: "great, expansive", meta: "Ex. 2.2", lessons: ["2"], example: "威力弘大" },
+      { id: "L54", chars: "入", pinyin: "rù", meaning: "to enter", meta: "Ex. 2.3", lessons: ["2"], example: "諸佛入於涅槃、斷諸結使、消滅戲論。" },
+      { id: "L55", chars: "於", pinyin: "yú", meaning: "(preposition) in, at", meta: "Ex. 2.3", lessons: ["2"], example: "入於涅槃" },
+      { id: "L56", chars: "涅槃", pinyin: "nièpán", meaning: "(Skt. transcrip.) nirvana", meta: "Ex. 2.3", lessons: ["2"], example: "入於涅槃" },
+      { id: "L57", chars: "斷", pinyin: "duàn", meaning: "to cut off", meta: "Ex. 2.3", lessons: ["2"], example: "斷諸結使" },
+      { id: "L58", chars: "結使", pinyin: "jiéshǐ", meaning: "lit. 'binding and driving'; afflictions", meta: "Ex. 2.3", lessons: ["2"], example: "斷諸結使" },
+      { id: "L59", chars: "消滅", pinyin: "xiāomiè", meaning: "to destroy, to dispense with", meta: "Ex. 2.3", lessons: ["2"], example: "消滅戲論" },
+      { id: "L60", chars: "戲", pinyin: "xì", meaning: "funny, playful, absurd, fanciful, frivolous (variant in PDF: 戱; 戲論 = Skt. prapañca)", meta: "Ex. 2.3", lessons: ["2"], example: "消滅戲論。" },
+      { id: "L61", chars: "論", pinyin: "lùn", meaning: "discourse, discussion, theory, deliberations", meta: "Ex. 2.3", lessons: ["2"], example: "消滅戲論。" },
+      { id: "L62", chars: "戒", pinyin: "jiè", meaning: "precepts; morality; (Skt. śīla)", meta: "Ex. 2.4", lessons: ["2"], example: "佛有如是戒、有如是法、有如是慧。" },
+      { id: "L63", chars: "慧", pinyin: "huì", meaning: "wisdom, insight", meta: "Ex. 2.4", lessons: ["2"], example: "佛有如是戒、有如是法、有如是慧。" },
+      { id: "L64", chars: "世尊", pinyin: "Shìzūn", meaning: "World-Honored One", meta: "Ex. 2.5", lessons: ["2"], example: "世尊在閑靜處。天耳清淨。聞諸比丘作如是議。" },
+      { id: "L65", chars: "閑靜", pinyin: "xiánjìng", meaning: "peaceful and quiet", meta: "Ex. 2.5", lessons: ["2"], example: "世尊在閑靜處。" },
+      { id: "L66", chars: "處", pinyin: "chù", meaning: "place", meta: "Ex. 2.5", lessons: ["2"], example: "世尊在閑靜處。" },
+      { id: "L67", chars: "天耳", pinyin: "tiāněr", meaning: "divine ear (one of the supernormal powers of a Buddha)", meta: "Ex. 2.5", lessons: ["2"], example: "天耳清淨。" },
+      { id: "L68", chars: "清淨", pinyin: "qīngjìng", meaning: "pure", meta: "Ex. 2.5", lessons: ["2"], example: "天耳清淨。" },
+      { id: "L69", chars: "作", pinyin: "zuò", meaning: "to do, to make", meta: "Ex. 2.5", lessons: ["2"], example: "聞諸比丘作如是議。" },
+      { id: "L70", chars: "議", pinyin: "yì", meaning: "discussion, argument, opinion", meta: "Ex. 2.5", lessons: ["2"], example: "作如是議。" },
+      { id: "L71", chars: "諦", pinyin: "dì", meaning: "carefully", meta: "Ex. 2.6", lessons: ["2"], example: "佛告諸比丘「諦聽。諦聽。善思念之」。" },
+      { id: "L72", chars: "諦聽", pinyin: "dìtīng", meaning: "to listen carefully", meta: "Ex. 2.6", lessons: ["2"], example: "「諦聽。諦聽。善思念之」。" },
+      { id: "L73", chars: "善", pinyin: "shàn", meaning: "well", meta: "Ex. 2.6", lessons: ["2"], example: "善思念之。" },
+      { id: "L74", chars: "思念", pinyin: "sīniàn", meaning: "think on, contemplate", meta: "Ex. 2.6", lessons: ["2"], example: "善思念之。" },
+      { id: "L75", chars: "之", pinyin: "zhī", meaning: "it", meta: "Ex. 2.6", lessons: ["2"], example: "善思念之。" },
+      { id: "L76", chars: "成", pinyin: "chéng", meaning: "to complete, to accomplish", meta: "Ex. 2.7", lessons: ["2"], example: "迦葉佛坐尼拘律樹下成最正覺。" },
+      { id: "L77", chars: "最正覺", pinyin: "zuìzhèngjué", meaning: "(lit.) 'most correct awakening,' (Skt. abhisaṃbodhi)", meta: "Ex. 2.7", lessons: ["2"], example: "迦葉佛坐尼拘律樹下成最正覺。" }
     ];
 
-    let currentIndex = 0;
-    const card = document.getElementById('card');
-    let writers = []; 
+    /* =========================================================================
+       DATA — TAB 2: RYI Fall Semester 2026 (227 curated entries, verbatim)
+    ========================================================================= */
+    const RYI_DATA = [
+      { id: "R001", chars: "佛", pinyin: "fó", meaning: "Buddha; also used in the transliterated form Fótuó 佛陀", section: "Opening", slide: "p. 2" },
+      { id: "R002", chars: "教", pinyin: "jiào", meaning: "teachings (noun; see also jiāo 'to teach' on p. 38)", section: "Opening", slide: "p. 2" },
+      { id: "R003", chars: "三", pinyin: "sān", meaning: "three (also appears on p. 5)", section: "Opening", slide: "p. 2" },
+      { id: "R004", chars: "字", pinyin: "zì", meaning: "letters; characters", section: "Opening", slide: "p. 2" },
+      { id: "R005", chars: "經", pinyin: "jīng", meaning: "a book; a scripture, a classic", section: "Opening", slide: "p. 2" },
+      { id: "R006", chars: "生起", pinyin: "shēngqǐ", meaning: "arising, coming into existence (binomial)", section: "Core Concepts", slide: "p. 3" },
+      { id: "R007", chars: "生", pinyin: "shēng", meaning: "n. arising, life, living, becoming, production, birth; v. to be born, give birth, produce, bring forth, beget (Skt. jāti, utpāda, utpatti; jīva, prāṇa) (also p. 35)", section: "Core Concepts", slide: "p. 3" },
+      { id: "R008", chars: "起", pinyin: "qǐ", meaning: "to arise, to begin; arising, to start (Skt. prādurbhāva; utpāda, saṃbhava, samutpāda)", section: "Core Concepts", slide: "p. 3" },
+      { id: "R009", chars: "法界", pinyin: "fǎjiè", meaning: "dharmadhātu", section: "Core Concepts", slide: "p. 4" },
+      { id: "R010", chars: "法", pinyin: "fǎ", meaning: "dharma; law, method, practice, phenomena; mental object", section: "Core Concepts", slide: "p. 4" },
+      { id: "R011", chars: "佛法僧", pinyin: "fó fǎ sēng", meaning: "Buddha, Dharma and Sangha (assembly)", section: "Core Concepts", slide: "p. 4" },
+      { id: "R012", chars: "三寶", pinyin: "sānbǎo", meaning: "Three jewels (Skt. Triratna)", section: "Core Concepts", slide: "p. 4" },
+      { id: "R013", chars: "界", pinyin: "jiè", meaning: "realm, sphere, environment, world; defined area or space; that which supports or sustains; principle; śarīra/relic (Skt. āyatana, kṣetra, maṇḍala, loka-dhātu)", section: "Core Concepts", slide: "p. 4" },
+      { id: "R014", chars: "零", pinyin: "líng", meaning: "zero", section: "Numbers", slide: "p. 5" },
+      { id: "R015", chars: "一", pinyin: "yī", meaning: "one", section: "Numbers", slide: "p. 5" },
+      { id: "R016", chars: "二", pinyin: "èr", meaning: "two", section: "Numbers", slide: "p. 5" },
+      { id: "R017", chars: "四", pinyin: "sì", meaning: "four", section: "Numbers", slide: "p. 5" },
+      { id: "R018", chars: "五", pinyin: "wǔ", meaning: "five", section: "Numbers", slide: "p. 5" },
+      { id: "R019", chars: "六", pinyin: "liù", meaning: "six (also appears on p. 24)", section: "Numbers", slide: "p. 5" },
+      { id: "R020", chars: "七", pinyin: "qī", meaning: "seven", section: "Numbers", slide: "p. 5" },
+      { id: "R021", chars: "八", pinyin: "bā", meaning: "eight", section: "Numbers", slide: "p. 6" },
+      { id: "R022", chars: "九", pinyin: "jiǔ", meaning: "nine", section: "Numbers", slide: "p. 6" },
+      { id: "R023", chars: "十", pinyin: "shí", meaning: "ten", section: "Numbers", slide: "p. 6" },
+      { id: "R024", chars: "十一", pinyin: "shí yī", meaning: "eleven", section: "Numbers", slide: "p. 6" },
+      { id: "R025", chars: "二十一", pinyin: "èr shí yī", meaning: "twenty-one", section: "Numbers", slide: "p. 6" },
+      { id: "R026", chars: "百", pinyin: "bǎi", meaning: "one hundred", section: "Numbers", slide: "p. 6" },
+      { id: "R027", chars: "一百零一", pinyin: "yī bǎi líng yī", meaning: "one hundred and one", section: "Numbers", slide: "p. 6" },
+      { id: "R028", chars: "千", pinyin: "qiān", meaning: "one thousand", section: "Numbers", slide: "p. 6" },
+      { id: "R029", chars: "萬", pinyin: "wàn", meaning: "ten thousand", section: "Numbers", slide: "p. 6" },
+      { id: "R030", chars: "億", pinyin: "yì", meaning: "hundred thousand (PDF/traditional gloss; modern standard: 100 million)", section: "Numbers", slide: "p. 6" },
+      { id: "R031", chars: "極", pinyin: "jí", meaning: "literally 'extreme'", section: "Big Numbers", slide: "p. 7" },
+      { id: "R032", chars: "恒河沙", pinyin: "hénghéshā", meaning: "metaphor: sands of the Ganges (also written 恆河沙)", section: "Big Numbers", slide: "p. 7" },
+      { id: "R033", chars: "阿僧祇", pinyin: "āsēngqí", meaning: "(Skt. translit.) asaṃkhyeya — innumerable, infinite [10^56]", section: "Big Numbers", slide: "p. 7" },
+      { id: "R034", chars: "那由他", pinyin: "nàyóutā", meaning: "(Skt. translit.) niyuta — myriad [10^60]", section: "Big Numbers", slide: "p. 7" },
+      { id: "R035", chars: "不可思議", pinyin: "bùkěsīyì", meaning: "unfathomable; mysterious, wondrous (Skt. acintya) [10^64]", section: "Big Numbers", slide: "p. 8" },
+      { id: "R036", chars: "無量大數", pinyin: "wúliàngdàshù", meaning: "lit. uncountably / immeasurably, incalculably big number", section: "Big Numbers", slide: "p. 8" },
+      { id: "R037", chars: "無量", pinyin: "wúliàng", meaning: "uncountable, immeasurable, incalculable, inconceivable, unquantifiable (Skt. aprameya, apramāṇa, amita)", section: "Big Numbers", slide: "p. 8" },
+      { id: "R038", chars: "無", pinyin: "wú", meaning: "there is / there are no…; without, -less", section: "Ch. 1: Doctrine", slide: "p. 9" },
+      { id: "R039", chars: "始", pinyin: "shǐ", meaning: "beginning, to begin; only then; preliminary Mahāyāna teachings on Emptiness and Consciousness-Only", section: "Ch. 1: Doctrine", slide: "p. 9" },
+      { id: "R040", chars: "終", pinyin: "zhōng", meaning: "end, to be finished; to die; final Mahāyāna teachings of Tathāgatagarbha", section: "Ch. 1: Doctrine", slide: "p. 9" },
+      { id: "R041", chars: "內", pinyin: "nèi", meaning: "inside", section: "Ch. 1: Doctrine", slide: "p. 10" },
+      { id: "R042", chars: "外", pinyin: "wài", meaning: "outside", section: "Ch. 1: Doctrine", slide: "p. 10" },
+      { id: "R043", chars: "強", pinyin: "qiǎng", meaning: "to force (oneself to do sth.); to… with difficulty", section: "Ch. 1: Doctrine", slide: "p. 10" },
+      { id: "R044", chars: "立", pinyin: "lì", meaning: "to stand, establish; to be established", section: "Ch. 1: Doctrine", slide: "p. 10" },
+      { id: "R045", chars: "名", pinyin: "míng", meaning: "name; to be called", section: "Ch. 1: Doctrine", slide: "p. 10" },
+      { id: "R046", chars: "為", pinyin: "wéi", meaning: "is/are; to become; to make, do; to serve as; being, as… (copula verb)", section: "Ch. 1: Doctrine", slide: "p. 11" },
+      { id: "R047", chars: "性", pinyin: "xìng", meaning: "nature, essence", section: "Ch. 1: Doctrine", slide: "p. 11" },
+      { id: "R048", chars: "即", pinyin: "jí", meaning: "is identical to; immediately", section: "Ch. 1: Doctrine", slide: "p. 11" },
+      { id: "R049", chars: "法身", pinyin: "fǎshēn", meaning: "Dharma-body", section: "Ch. 1: Doctrine", slide: "p. 11" },
+      { id: "R050", chars: "身", pinyin: "shēn", meaning: "body; the tactile sense organ", section: "Ch. 1: Doctrine", slide: "p. 11" },
+      { id: "R051", chars: "因", pinyin: "yīn", meaning: "cause, because", section: "Ch. 1: Doctrine", slide: "p. 12" },
+      { id: "R052", chars: "不", pinyin: "bù", meaning: "not", section: "Ch. 1: Doctrine", slide: "p. 12" },
+      { id: "R053", chars: "覺", pinyin: "jué", meaning: "to wake up, be aware of", section: "Ch. 1: Doctrine", slide: "p. 12" },
+      { id: "R054", chars: "號", pinyin: "hào", meaning: "to be called", section: "Ch. 1: Doctrine", slide: "p. 12" },
+      { id: "R055", chars: "無明", pinyin: "wúmíng", meaning: "ignorant; ignorance (Skt. avidyā)", section: "Ch. 1: Doctrine", slide: "p. 12" },
+      { id: "R056", chars: "空", pinyin: "kōng", meaning: "space; emptiness, empty, void; only, alone", section: "Ch. 1: Doctrine", slide: "p. 13" },
+      { id: "R057", chars: "色", pinyin: "sè", meaning: "form, matter; color (Skt. rūpa)", section: "Ch. 1: Doctrine", slide: "p. 13" },
+      { id: "R058", chars: "現", pinyin: "xiàn", meaning: "to manifest, appear", section: "Ch. 1: Doctrine", slide: "p. 13" },
+      { id: "R059", chars: "情", pinyin: "qíng", meaning: "sentiency (Skt. sattva); sentient beings 有情 yǒuqíng; feeling, emotion", section: "Ch. 1: Doctrine", slide: "p. 13" },
+      { id: "R060", chars: "器", pinyin: "qì", meaning: "receptacle, vessel (Skt. bhājana, bhāṇḍa, kumbha, pātra)", section: "Ch. 1: Doctrine", slide: "p. 14" },
+      { id: "R061", chars: "分", pinyin: "fēn", meaning: "to separate, differentiate, distribute", section: "Ch. 1: Doctrine", slide: "p. 14" },
+      { id: "R062", chars: "世間", pinyin: "shìjiān", meaning: "the world; sentient beings (Skt. loka); 世 'transient' + 間 'within'", section: "Ch. 1: Doctrine", slide: "p. 14" },
+      { id: "R063", chars: "從", pinyin: "cóng", meaning: "from, to follow", section: "Ch. 1: Doctrine", slide: "p. 14" },
+      { id: "R064", chars: "此", pinyin: "cǐ", meaning: "this, these, here", section: "Ch. 1: Doctrine", slide: "p. 14" },
+      { id: "R065", chars: "迷", pinyin: "mí", meaning: "to be confused, get lost", section: "Ch. 1: Doctrine", slide: "p. 15" },
+      { id: "R066", chars: "則", pinyin: "zé", meaning: "[when/since/if]…, then; as a result", section: "Ch. 1: Doctrine", slide: "p. 15" },
+      { id: "R067", chars: "凡", pinyin: "fán", meaning: "short for 凡夫 fánfū: worldling, fool, ignorant/unawakened person, immature being (Skt. bāla, pṛthag-jana; opposite of 聖者 shèngzhě); ordinary, secular", section: "Ch. 1: Doctrine", slide: "p. 15" },
+      { id: "R068", chars: "悟", pinyin: "wù", meaning: "to understand (all of a sudden)", section: "Ch. 1: Doctrine", slide: "p. 16" },
+      { id: "R069", chars: "聖", pinyin: "shèng", meaning: "holy, noble, a holy/awakened person, an ārya", section: "Ch. 1: Doctrine", slide: "p. 16" },
+      { id: "R070", chars: "真如", pinyin: "zhēnrú", meaning: "thusness, suchness (Skt. tathatā), things as they are (眞 real + 如 always/eternally)", section: "Ch. 1: Doctrine", slide: "p. 16" },
+      { id: "R071", chars: "體", pinyin: "tǐ", meaning: "essence, substance of something; the thing in itself (Skt. bhāva, svabhāva, dravya)", section: "Ch. 1: Doctrine", slide: "p. 16" },
+      { id: "R072", chars: "須", pinyin: "xū", meaning: "must, it is necessary to", section: "Ch. 1: Doctrine", slide: "p. 17" },
+      { id: "R073", chars: "親證", pinyin: "qīnzhèng", meaning: "direct realization (Skt. *sākṣāt-√kṛ)", section: "Ch. 1: Doctrine", slide: "p. 17" },
+      { id: "R074", chars: "親", pinyin: "qīn", meaning: "close, in person; to be close to, relatives", section: "Ch. 1: Doctrine", slide: "p. 17" },
+      { id: "R075", chars: "證", pinyin: "zhèng", meaning: "to realize, witness; proof, realization", section: "Ch. 1: Doctrine", slide: "p. 17" },
+      { id: "R076", chars: "道", pinyin: "dào", meaning: "the way, path, nirvana", section: "Ch. 2: Awakening", slide: "p. 18" },
+      { id: "R077", chars: "成", pinyin: "chéng", meaning: "to accomplish; to become", section: "Ch. 2: Awakening", slide: "p. 18" },
+      { id: "R078", chars: "者", pinyin: "zhě", meaning: "the one [who, which] (nominalizer; Skt. -ka suffix; also like iti / quotation marks)", section: "Ch. 2: Awakening", slide: "p. 18" },
+      { id: "R079", chars: "尊", pinyin: "zūn", meaning: "the blessed one (Skt. bhagavat); excellent, superb, foremost (agra); sage/worthy (muni); high; venerable", section: "Ch. 2: Awakening", slide: "p. 18" },
+      { id: "R080", chars: "大悲", pinyin: "dàbēi", meaning: "the great compassion (Skt. mahā-karuṇā)", section: "Ch. 2: Awakening", slide: "p. 19" },
+      { id: "R081", chars: "願", pinyin: "yuàn", meaning: "first resolve, vow; to vow, make firm resolve to…", section: "Ch. 2: Awakening", slide: "p. 19" },
+      { id: "R082", chars: "示", pinyin: "shì", meaning: "to manifest, show, point out", section: "Ch. 2: Awakening", slide: "p. 19" },
+      { id: "R083", chars: "誕生", pinyin: "dànshēng", meaning: "birth, being born", section: "Ch. 2: Awakening", slide: "p. 19" },
+      { id: "R084", chars: "白…言", pinyin: "bái…yán", meaning: "to tell (someone)", section: "Ch. 2: Awakening", slide: "p. 19" },
+      { id: "R085", chars: "處", pinyin: "chǔ", meaning: "to live, stay, reside", section: "Ch. 2: Awakening", slide: "p. 20" },
+      { id: "R086", chars: "王", pinyin: "wáng", meaning: "king", section: "Ch. 2: Awakening", slide: "p. 20" },
+      { id: "R087", chars: "王宮", pinyin: "wánggōng", meaning: "king's place; royal palace", section: "Ch. 2: Awakening", slide: "p. 20" },
+      { id: "R088", chars: "求", pinyin: "qiú", meaning: "to strive; to seek or look for", section: "Ch. 2: Awakening", slide: "p. 20" },
+      { id: "R089", chars: "出離", pinyin: "chūlí", meaning: "to leave, come/get out of (esp. saṃsāra; Skt. niḥsaraṇa); renunciation (Skt. naiṣkramya)", section: "Ch. 2: Awakening", slide: "p. 21" },
+      { id: "R090", chars: "夜", pinyin: "yè", meaning: "night, dark", section: "Ch. 2: Awakening", slide: "p. 21" },
+      { id: "R091", chars: "逾", pinyin: "yú", meaning: "to exceed, to go beyond, to transcend", section: "Ch. 2: Awakening", slide: "p. 21" },
+      { id: "R092", chars: "城", pinyin: "chéng", meaning: "city wall; city", section: "Ch. 2: Awakening", slide: "p. 21" },
+      { id: "R093", chars: "人", pinyin: "rén", meaning: "human being, people, person (also appears on p. 49)", section: "Ch. 2: Awakening", slide: "p. 22" },
+      { id: "R094", chars: "不知", pinyin: "bùzhī", meaning: "do not know, understand", section: "Ch. 2: Awakening", slide: "p. 22" },
+      { id: "R095", chars: "知", pinyin: "zhī", meaning: "know, understand; knowledge", section: "Ch. 2: Awakening", slide: "p. 22" },
+      { id: "R096", chars: "入", pinyin: "rù", meaning: "to enter; to attain (Skt. praveśa); to awaken to the truth; begin to understand", section: "Ch. 2: Awakening", slide: "p. 22" },
+      { id: "R097", chars: "雪山", pinyin: "xuěshān", meaning: "Himalaya", section: "Ch. 2: Awakening", slide: "p. 23" },
+      { id: "R098", chars: "雪", pinyin: "xuě", meaning: "snow (Skt. hima, himavat)", section: "Ch. 2: Awakening", slide: "p. 23" },
+      { id: "R099", chars: "修", pinyin: "xiū", meaning: "to practice; practice, cultivation (also appears on p. 49)", section: "Ch. 2: Awakening", slide: "p. 23" },
+      { id: "R100", chars: "苦行", pinyin: "kǔxíng", meaning: "ascetic practices (Skt. duṣkara-caryā, tapas)", section: "Ch. 2: Awakening", slide: "p. 23" },
+      { id: "R101", chars: "年間", pinyin: "niánjiān", meaning: "in the years of, during those years", section: "Ch. 2: Awakening", slide: "p. 24" },
+      { id: "R102", chars: "年", pinyin: "nián", meaning: "year", section: "Ch. 2: Awakening", slide: "p. 24" },
+      { id: "R103", chars: "間", pinyin: "jiān", meaning: "during; in between", section: "Ch. 2: Awakening", slide: "p. 24" },
+      { id: "R104", chars: "習", pinyin: "xí", meaning: "practice", section: "Ch. 2: Awakening", slide: "p. 25" },
+      { id: "R105", chars: "寂定", pinyin: "jìdìng", meaning: "meditative concentration (Skt. samādhi)", section: "Ch. 2: Awakening", slide: "p. 25" },
+      { id: "R106", chars: "定", pinyin: "dìng", meaning: "meditative concentration; to fix, settle; fixed, definite; definitely", section: "Ch. 2: Awakening", slide: "p. 25" },
+      { id: "R107", chars: "出", pinyin: "chū", meaning: "to leave; go out", section: "Ch. 2: Awakening", slide: "p. 25" },
+      { id: "R108", chars: "來", pinyin: "lái", meaning: "to come (understood here as 出來 chūlái)", section: "Ch. 2: Awakening", slide: "p. 25" },
+      { id: "R109", chars: "坐", pinyin: "zuò", meaning: "to sit, sit down; seat", section: "Ch. 2: Awakening", slide: "p. 26" },
+      { id: "R110", chars: "樹", pinyin: "shù", meaning: "tree (also appears on p. 44)", section: "Ch. 2: Awakening", slide: "p. 26" },
+      { id: "R111", chars: "下", pinyin: "xià", meaning: "under; following, after; to come down; lesser quality", section: "Ch. 2: Awakening", slide: "p. 26" },
+      { id: "R112", chars: "心境", pinyin: "xīnjìng", meaning: "state of mind, frame of mind; mood", section: "Ch. 2: Awakening", slide: "p. 26" },
+      { id: "R113", chars: "境", pinyin: "jìng", meaning: "sense object; circumstances", section: "Ch. 2: Awakening", slide: "p. 27" },
+      { id: "R114", chars: "心", pinyin: "xīn", meaning: "mind, consciousness; heart", section: "Ch. 2: Awakening", slide: "p. 27" },
+      { id: "R115", chars: "開", pinyin: "kāi", meaning: "to open; to disclose, to explain", section: "Ch. 2: Awakening", slide: "p. 27" },
+      { id: "R116", chars: "天", pinyin: "tiān", meaning: "gods; heaven", section: "Ch. 2: Awakening", slide: "p. 28" },
+      { id: "R117", chars: "龍", pinyin: "lóng", meaning: "dragon", section: "Ch. 2: Awakening", slide: "p. 28" },
+      { id: "R118", chars: "喜", pinyin: "xǐ", meaning: "to be delighted; rejoice, joy (Skt. muditā, prīti)", section: "Ch. 2: Awakening", slide: "p. 28" },
+      { id: "R119", chars: "魔", pinyin: "mó", meaning: "Māra; devil, evil", section: "Ch. 2: Awakening", slide: "p. 28" },
+      { id: "R120", chars: "膽", pinyin: "dǎn", meaning: "gall bladder; courage, guts", section: "Ch. 2: Awakening", slide: "p. 29" },
+      { id: "R121", chars: "落", pinyin: "luò", meaning: "to fall down, plummet", section: "Ch. 2: Awakening", slide: "p. 29" },
+      { id: "R122", chars: "睹", pinyin: "dǔ", meaning: "to look at; to gaze at; to observe", section: "Ch. 2: Awakening", slide: "p. 29" },
+      { id: "R123", chars: "明星", pinyin: "míngxīng", meaning: "bright star", section: "Ch. 2: Awakening", slide: "p. 29" },
+      { id: "R124", chars: "明", pinyin: "míng", meaning: "bright/clarity; to understand clearly; to clarify, explain (Skt. prabhā, avabhāsa, āloka; vidyā)", section: "Ch. 2: Awakening", slide: "p. 30" },
+      { id: "R125", chars: "正覺", pinyin: "zhèngjué", meaning: "perfect awakening; samyaksaṃbodhi", section: "Ch. 2: Awakening", slide: "p. 30" },
+      { id: "R126", chars: "啟", pinyin: "qǐ", meaning: "to open; to begin", section: "Ch. 3: Teachings", slide: "p. 30" },
+      { id: "R127", chars: "說", pinyin: "shuō", meaning: "to speak, say; explain", section: "Ch. 3: Teachings", slide: "p. 30" },
+      { id: "R128", chars: "華嚴", pinyin: "huāyán", meaning: "Avataṃsaka sūtra (Flower Garland Sutra; Huayan)", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R129", chars: "華", pinyin: "huā", meaning: "flower (Skt. puṣpa)", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R130", chars: "塵刹", pinyin: "chénchà", meaning: "worlds as numerous as atoms (刹 translit. kṣetra)", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R131", chars: "塵", pinyin: "chén", meaning: "mote, dust particle, minute particle; sense object (Skt. artha, viṣaya, gocara)", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R132", chars: "刹", pinyin: "chà", meaning: "realm; translit. kṣ (kṣetra — world, country, land, sphere; variant: 剎)", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R133", chars: "海", pinyin: "hǎi", meaning: "ocean, sea", section: "Ch. 3: Teachings", slide: "p. 31" },
+      { id: "R134", chars: "寶", pinyin: "bǎo", meaning: "jewel; precious", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R135", chars: "蓮", pinyin: "lián", meaning: "lotus", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R136", chars: "湣", pinyin: "mǐn", meaning: "to commiserate, feel pity (variant of 憫)", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R137", chars: "愚", pinyin: "yú", meaning: "stupid, ignorant", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R138", chars: "能", pinyin: "néng", meaning: "to be able to; can; ability", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R139", chars: "聽", pinyin: "tīng", meaning: "to listen, hear; hearken; understand", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R140", chars: "特", pinyin: "tè", meaning: "special", section: "Ch. 3: Teachings", slide: "p. 32" },
+      { id: "R141", chars: "顯", pinyin: "xiǎn", meaning: "to reveal", section: "Ch. 3: Teachings", slide: "p. 33" },
+      { id: "R142", chars: "劣", pinyin: "liè", meaning: "mediocre; poor quality", section: "Ch. 3: Teachings", slide: "p. 33" },
+      { id: "R143", chars: "應", pinyin: "yìng", meaning: "response", section: "Ch. 3: Teachings", slide: "p. 33" },
+      { id: "R144", chars: "阿含", pinyin: "āhán", meaning: "Āgama", section: "Ch. 3: Teachings", slide: "p. 33" },
+      { id: "R145", chars: "第二", pinyin: "dìèr", meaning: "the second", section: "Ch. 3: Teachings", slide: "p. 34" },
+      { id: "R146", chars: "第", pinyin: "dì", meaning: "sequence, order", section: "Ch. 3: Teachings", slide: "p. 34" },
+      { id: "R147", chars: "時", pinyin: "shí", meaning: "period, time; at that time", section: "Ch. 3: Teachings", slide: "p. 34" },
+      { id: "R148", chars: "接", pinyin: "jiē", meaning: "to receive, accept, introduce, welcome; to be in contact", section: "Ch. 3: Teachings", slide: "p. 34" },
+      { id: "R149", chars: "小機", pinyin: "xiǎojī", meaning: "person of limited capacity", section: "Ch. 3: Teachings", slide: "p. 34" },
+      { id: "R150", chars: "小", pinyin: "xiǎo", meaning: "small", section: "Ch. 3: Teachings", slide: "p. 35" },
+      { id: "R151", chars: "機", pinyin: "jī", meaning: "occasion; capacity of a person", section: "Ch. 3: Teachings", slide: "p. 35" },
+      { id: "R152", chars: "四果", pinyin: "sìguǒ", meaning: "four fruits (of Śrāvaka path, i.e., stream-enterer etc.)", section: "Ch. 3: Teachings", slide: "p. 35" },
+      { id: "R153", chars: "滅", pinyin: "miè", meaning: "death; to exterminate, extinguish; extinction (Skt. nivṛtti, nirodha)", section: "Ch. 3: Teachings", slide: "p. 35" },
+      { id: "R154", chars: "演", pinyin: "yǎn", meaning: "to expound, spread, elaborate on; arrange in order and develop", section: "Ch. 3: Teachings", slide: "p. 36" },
+      { id: "R155", chars: "方等", pinyin: "fāngděng", meaning: "Vaipulya, Vaidalya (Mahāyāna genre; one of 九部經 navāṅga-śāsana 'nine kinds of teaching')", section: "Ch. 3: Teachings", slide: "p. 36" },
+      { id: "R156", chars: "破", pinyin: "pò", meaning: "to break, destroy, annihilate; to refute", section: "Ch. 3: Teachings", slide: "p. 36" },
+      { id: "R157", chars: "法執", pinyin: "fǎzhí", meaning: "grasping at phenomena; attachment to dharmas", section: "Ch. 3: Teachings", slide: "p. 37" },
+      { id: "R158", chars: "第四", pinyin: "dìsì", meaning: "the fourth", section: "Ch. 3: Teachings", slide: "p. 37" },
+      { id: "R159", chars: "談", pinyin: "tán", meaning: "to talk about, discourse on", section: "Ch. 3: Teachings", slide: "p. 37" },
+      { id: "R160", chars: "般若", pinyin: "bānruò (bōrě)", meaning: "wisdom (Skt. prajñā)", section: "Ch. 3: Teachings", slide: "p. 37" },
+      { id: "R161", chars: "二乘", pinyin: "èrshèng", meaning: "the two vehicles (of the small vehicle)", section: "Ch. 3: Teachings", slide: "p. 37" },
+      { id: "R162", chars: "教", pinyin: "jiāo", meaning: "to teach, instruct (verb; see also jiào 'teachings' on p. 2)", section: "Ch. 3: Teachings", slide: "p. 38" },
+      { id: "R163", chars: "菩薩", pinyin: "púsà", meaning: "Bodhisattva", section: "Ch. 3: Teachings", slide: "p. 38" },
+      { id: "R164", chars: "開顯", pinyin: "kāixiǎn", meaning: "to open up and reveal (short for Tiantai term 開權顯實 kāiquán xiǎnshí)", section: "Ch. 3: Teachings", slide: "p. 38" },
+      { id: "R165", chars: "圓", pinyin: "yuán", meaning: "round, perfect; perfect teachings and practices", section: "Ch. 3: Teachings", slide: "p. 38" },
+      { id: "R166", chars: "法華", pinyin: "fǎhuā", meaning: "Lotus Sutra", section: "Ch. 3: Teachings", slide: "p. 39" },
+      { id: "R167", chars: "會", pinyin: "huì", meaning: "assembly; collection; to understand (intuitively)", section: "Ch. 3: Teachings", slide: "p. 39" },
+      { id: "R168", chars: "學無學", pinyin: "xuéwúxué", meaning: "those still learning and beyond further learning (Skt. śaikṣa-aśaikṣa)", section: "Ch. 3: Teachings", slide: "p. 39" },
+      { id: "R169", chars: "學", pinyin: "xué", meaning: "those who still have to train; to learn", section: "Ch. 3: Teachings", slide: "p. 39" },
+      { id: "R170", chars: "得", pinyin: "dé", meaning: "to receive, obtain, acquire; to succeed in; be able to; it is possible", section: "Ch. 3: Teachings", slide: "p. 40" },
+      { id: "R171", chars: "授記", pinyin: "shòujì", meaning: "to predict (the attainment of Buddhahood in the future)", section: "Ch. 3: Teachings", slide: "p. 40" },
+      { id: "R172", chars: "涅槃", pinyin: "nièpán", meaning: "nirvana", section: "Ch. 3: Teachings", slide: "p. 40" },
+      { id: "R173", chars: "最後", pinyin: "zuìhòu", meaning: "the last, finally", section: "Ch. 3: Teachings", slide: "p. 40" },
+      { id: "R174", chars: "最", pinyin: "zuì", meaning: "…est; most (indicating superlative)", section: "Ch. 3: Teachings", slide: "p. 41" },
+      { id: "R175", chars: "後", pinyin: "hòu", meaning: "after, thereafter; later", section: "Ch. 3: Teachings", slide: "p. 41" },
+      { id: "R176", chars: "真常", pinyin: "zhēncháng", meaning: "what is real and permanent", section: "Ch. 3: Teachings", slide: "p. 41" },
+      { id: "R177", chars: "扶", pinyin: "fú", meaning: "to support; give support to", section: "Ch. 3: Teachings", slide: "p. 41" },
+      { id: "R178", chars: "戒律", pinyin: "jièlǜ", meaning: "monastic rules; 戒 precepts (śīla) and 律 rules (Vinaya)", section: "Ch. 3: Teachings", slide: "p. 41" },
+      { id: "R179", chars: "如是", pinyin: "rúshì", meaning: "thus, like this (Skt. evaṃ)", section: "Ch. 3: Teachings", slide: "p. 42" },
+      { id: "R180", chars: "亦", pinyin: "yì", meaning: "also, too", section: "Ch. 3: Teachings", slide: "p. 42" },
+      { id: "R181", chars: "融通", pinyin: "róngtōng", meaning: "to integrate; to understand as a whole; interpenetrative", section: "Ch. 3: Teachings", slide: "p. 42" },
+      { id: "R182", chars: "融", pinyin: "róng", meaning: "melt, blend, mix", section: "Ch. 3: Teachings", slide: "p. 42" },
+      { id: "R183", chars: "分別", pinyin: "fēnbié", meaning: "to differentiate, separate, analyze; differentiation, discrimination", section: "Ch. 3: Teachings", slide: "p. 42" },
+      { id: "R184", chars: "化", pinyin: "huà", meaning: "to transform, teach; to create by supernatural means", section: "Ch. 3: Teachings", slide: "p. 43" },
+      { id: "R185", chars: "歸", pinyin: "guī", meaning: "to return, turn to; take refuge; in the end", section: "Ch. 3: Teachings", slide: "p. 43" },
+      { id: "R186", chars: "真際", pinyin: "zhēnjì", meaning: "limit of reality (Skt. bhūtakoṭi)", section: "Ch. 3: Teachings", slide: "p. 43" },
+      { id: "R187", chars: "際", pinyin: "jì", meaning: "boundary; limit (Skt. koṭi)", section: "Ch. 3: Teachings", slide: "p. 43" },
+      { id: "R188", chars: "雙", pinyin: "shuāng", meaning: "a pair (measure word)", section: "Ch. 3: Teachings", slide: "p. 44" },
+      { id: "R189", chars: "吉祥", pinyin: "jíxiáng", meaning: "auspicious; auspiciousness", section: "Ch. 3: Teachings", slide: "p. 44" },
+      { id: "R190", chars: "逝", pinyin: "shì", meaning: "to pass away", section: "Ch. 3: Teachings", slide: "p. 44" },
+      { id: "R191", chars: "闍毗", pinyin: "shépí", meaning: "cremation (translit. Skt. jhāpita)", section: "Post-Nirvāṇa & Canon", slide: "p. 45" },
+      { id: "R192", chars: "舍利", pinyin: "shèlì", meaning: "translit. relics (Skt. śarīra); also Śāriputra", section: "Post-Nirvāṇa & Canon", slide: "p. 45" },
+      { id: "R193", chars: "阿育王", pinyin: "āyù wáng", meaning: "King Aśoka, the third king of the Mauryan Dynasty", section: "Post-Nirvāṇa & Canon", slide: "p. 45" },
+      { id: "R194", chars: "變", pinyin: "biàn", meaning: "to change, alter", section: "Post-Nirvāṇa & Canon", slide: "p. 45" },
+      { id: "R195", chars: "古", pinyin: "gǔ", meaning: "old, ancient (Skt. purāṇa)", section: "Post-Nirvāṇa & Canon", slide: "p. 46" },
+      { id: "R196", chars: "制", pinyin: "zhì", meaning: "system; to control", section: "Post-Nirvāṇa & Canon", slide: "p. 46" },
+      { id: "R197", chars: "碎", pinyin: "suì", meaning: "to shatter, pulverize, break", section: "Post-Nirvāṇa & Canon", slide: "p. 46" },
+      { id: "R198", chars: "末", pinyin: "mò", meaning: "powder, dust; also used for negation such as not, no", section: "Post-Nirvāṇa & Canon", slide: "p. 46" },
+      { id: "R199", chars: "造", pinyin: "zào", meaning: "to build, erect, construct; write, create", section: "Post-Nirvāṇa & Canon", slide: "p. 47" },
+      { id: "R200", chars: "浮圖", pinyin: "fútú", meaning: "stupa", section: "Post-Nirvāṇa & Canon", slide: "p. 47" },
+      { id: "R201", chars: "役", pinyin: "yì", meaning: "to order, command", section: "Post-Nirvāṇa & Canon", slide: "p. 47" },
+      { id: "R202", chars: "鬼神", pinyin: "guǐshén", meaning: "spirits, ghosts", section: "Post-Nirvāṇa & Canon", slide: "p. 47" },
+      { id: "R203", chars: "遍", pinyin: "biàn", meaning: "everywhere; spread everywhere; pervade", section: "Post-Nirvāṇa & Canon", slide: "p. 48" },
+      { id: "R204", chars: "閻浮", pinyin: "yánfú", meaning: "Jambudvīpa", section: "Post-Nirvāṇa & Canon", slide: "p. 48" },
+      { id: "R205", chars: "優填", pinyin: "yōutián", meaning: "Udayana (-Vatsa), king of Kauśāmbī, contemporary of Śākyamuni, reputed to have made the first image of the Buddha", section: "Post-Nirvāṇa & Canon", slide: "p. 48" },
+      { id: "R206", chars: "像", pinyin: "xiàng", meaning: "statue, picture, figure, form", section: "Post-Nirvāṇa & Canon", slide: "p. 48" },
+      { id: "R207", chars: "令", pinyin: "lìng", meaning: "to cause to…; to order to…", section: "Post-Nirvāṇa & Canon", slide: "p. 49" },
+      { id: "R208", chars: "後人", pinyin: "hòurén", meaning: "later generations", section: "Post-Nirvāṇa & Canon", slide: "p. 49" },
+      { id: "R209", chars: "供養", pinyin: "gòngyàng", meaning: "to offer, make an offering; to serve", section: "Post-Nirvāṇa & Canon", slide: "p. 49" },
+      { id: "R210", chars: "結集", pinyin: "jiéjí", meaning: "to compile (the canon); to collect", section: "Post-Nirvāṇa & Canon", slide: "p. 50" },
+      { id: "R211", chars: "三藏", pinyin: "sānzàng", meaning: "Three-baskets (Skt. tripiṭaka)", section: "Post-Nirvāṇa & Canon", slide: "p. 50" },
+      { id: "R212", chars: "藏", pinyin: "zàng", meaning: "storehouse, treasury, basket; the teachings and practices of the tripiṭaka", section: "Post-Nirvāṇa & Canon", slide: "p. 50" },
+      { id: "R213", chars: "大迦葉", pinyin: "dà jiāshè", meaning: "Mahākāśyapa, one of the Buddha's ten great disciples", section: "Post-Nirvāṇa & Canon", slide: "p. 50" },
+      { id: "R214", chars: "命", pinyin: "mìng", meaning: "order; life, lifespan, length of life (Skt. jīva, jīvita, āyus)", section: "Post-Nirvāṇa & Canon", slide: "p. 51" },
+      { id: "R215", chars: "阿難", pinyin: "ānán", meaning: "Ānanda, the chief attendant of the Buddha", section: "Post-Nirvāṇa & Canon", slide: "p. 51" },
+      { id: "R216", chars: "石窟", pinyin: "shíkū", meaning: "stone-cave", section: "Post-Nirvāṇa & Canon", slide: "p. 52" },
+      { id: "R217", chars: "修多羅", pinyin: "xiūduōluó", meaning: "transliteration of sūtra", section: "Post-Nirvāṇa & Canon", slide: "p. 52" },
+      { id: "R218", chars: "是", pinyin: "shì", meaning: "is, are, was, were; this; right, indeed", section: "Post-Nirvāṇa & Canon", slide: "p. 52" },
+      { id: "R219", chars: "經藏", pinyin: "jīngzàng", meaning: "basket of discourses by the Buddha (sūtra-basket; Skt. sūtrapiṭaka)", section: "Post-Nirvāṇa & Canon", slide: "p. 52" },
+      { id: "R220", chars: "毗奈耶", pinyin: "pínàiyé", meaning: "transliteration of Vinaya", section: "Post-Nirvāṇa & Canon", slide: "p. 53" },
+      { id: "R221", chars: "律藏", pinyin: "lǜzàng", meaning: "Vinayapiṭaka", section: "Post-Nirvāṇa & Canon", slide: "p. 53" },
+      { id: "R222", chars: "阿毗曇", pinyin: "āpítán", meaning: "transliteration of Abhidharma", section: "Post-Nirvāṇa & Canon", slide: "p. 53" },
+      { id: "R223", chars: "論藏", pinyin: "lùnzàng", meaning: "Abhidharmapiṭaka", section: "Post-Nirvāṇa & Canon", slide: "p. 53" },
+      { id: "R224", chars: "正法", pinyin: "zhèngfǎ", meaning: "true Dharma (Skt. saddharma)", section: "Post-Nirvāṇa & Canon", slide: "p. 54" },
+      { id: "R225", chars: "隆", pinyin: "lóng", meaning: "to flourish", section: "Post-Nirvāṇa & Canon", slide: "p. 54" },
+      { id: "R226", chars: "外道", pinyin: "wàidào", meaning: "non-Buddhist practitioners/teachers (Skt. tīrthika, tīrthakara)", section: "Post-Nirvāṇa & Canon", slide: "p. 54" },
+      { id: "R227", chars: "喪", pinyin: "sàng", meaning: "downcast, dismal; mourning; to die (Skt. kālagata)", section: "Post-Nirvāṇa & Canon", slide: "p. 54" }
+    ];
 
-    function updateCard() {
-        card.classList.remove('is-flipped');
-        
-        setTimeout(() => {
-            document.getElementById('card-front').innerText = vocab[currentIndex].char;
-            document.getElementById('card-pinyin').innerText = vocab[currentIndex].pinyin;
-            document.getElementById('card-meaning').innerText = vocab[currentIndex].meaning;
-            
-            renderWriters(vocab[currentIndex].char);
-        }, 150);
+    /* Variant fallback map for rare Buddhist characters in hanzi-writer-data */
+    const VARIANT_SUGGESTIONS = {
+      "湣": { alt: "憫", label: "Try standard variant 憫" },
+      "刹": { alt: "剎", label: "Try standard variant 剎" },
+      "祇": { alt: "示", label: "Try radical component 示" },
+      "闍": { alt: "都", label: "Try phonetic component 都" }
+    };
+
+    const RYI_SECTIONS = [
+      "Opening",
+      "Core Concepts",
+      "Numbers",
+      "Big Numbers",
+      "Ch. 1: Doctrine",
+      "Ch. 2: Awakening",
+      "Ch. 3: Teachings",
+      "Post-Nirvāṇa & Canon"
+    ];
+
+    const STORAGE_KEY = "satori_lcb_v2_progress";
+
+    /* =========================================================================
+       STATE
+    ========================================================================= */
+    const state = {
+      activeTab: "leipzig",       // 'leipzig' | 'ryi'
+      progress: {},               // { "leipzig:L01": "mastered" | "reviewing" | "learning", "ryi:R001": ... }
+      showPinyinFront: false,
+      sectionFilter: "all",
+      statusFilter: "all",        // 'all' | 'unseen' | 'learning' | 'reviewing' | 'mastered'
+      searchQuery: "",
+      isShuffled: false,
+      filteredDeck: [],
+      currentIndex: 0,
+      isFlipped: false,
+      activeView: "flashcards",   // 'flashcards' | 'table'
+      sortCol: "id",
+      sortAsc: true,
+      writerInstance: null,
+      activeCharIndex: 0,
+      showOutline: true
+    };
+
+    /* =========================================================================
+       DOM REFERENCES
+    ========================================================================= */
+    const el = {
+      tabLeipzig: document.getElementById("tabLeipzig"),
+      tabRyi: document.getElementById("tabRyi"),
+      countMastered: document.getElementById("countMastered"),
+      countReviewing: document.getElementById("countReviewing"),
+      countLearning: document.getElementById("countLearning"),
+      countUnseen: document.getElementById("countUnseen"),
+      barMastered: document.getElementById("barMastered"),
+      barReviewing: document.getElementById("barReviewing"),
+      barLearning: document.getElementById("barLearning"),
+      sectionDropdown: document.getElementById("sectionDropdown"),
+      searchInput: document.getElementById("searchInput"),
+      viewFlashcardsBtn: document.getElementById("viewFlashcardsBtn"),
+      viewTableBtn: document.getElementById("viewTableBtn"),
+      statusChips: document.querySelectorAll(".status-chip"),
+      shuffleBtn: document.getElementById("shuffleBtn"),
+      shuffleLabel: document.getElementById("shuffleLabel"),
+      exportBtn: document.getElementById("exportBtn"),
+      importBtn: document.getElementById("importBtn"),
+      importFileInput: document.getElementById("importFileInput"),
+      resetTabBtn: document.getElementById("resetTabBtn"),
+      emptyState: document.getElementById("emptyState"),
+      clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+      flashcardView: document.getElementById("flashcardView"),
+      tableView: document.getElementById("tableView"),
+      toggleHintPinyin: document.getElementById("toggleHintPinyin"),
+      cardCounter: document.getElementById("cardCounter"),
+      cardInner: document.getElementById("cardInner"),
+      frontBadge: document.getElementById("frontBadge"),
+      backBadge: document.getElementById("backBadge"),
+      frontStatusBadge: document.getElementById("frontStatusBadge"),
+      backStatusBadge: document.getElementById("backStatusBadge"),
+      frontHanzi: document.getElementById("frontHanzi"),
+      frontHintPinyin: document.getElementById("frontHintPinyin"),
+      frontIdLabel: document.getElementById("frontIdLabel"),
+      backHanzi: document.getElementById("backHanzi"),
+      backPinyin: document.getElementById("backPinyin"),
+      backMeaning: document.getElementById("backMeaning"),
+      backExampleContainer: document.getElementById("backExampleContainer"),
+      backExample: document.getElementById("backExample"),
+      backSource: document.getElementById("backSource"),
+      backIdLabel: document.getElementById("backIdLabel"),
+      markLearningBtn: document.getElementById("markLearningBtn"),
+      markReviewingBtn: document.getElementById("markReviewingBtn"),
+      markMasteredBtn: document.getElementById("markMasteredBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      charSelector: document.getElementById("charSelector"),
+      hanziWriterTarget: document.getElementById("hanziWriterTarget"),
+      writerFallback: document.getElementById("writerFallback"),
+      fallbackChar: document.getElementById("fallbackChar"),
+      fallbackMsg: document.getElementById("fallbackMsg"),
+      tryVariantBtn: document.getElementById("tryVariantBtn"),
+      writerStatus: document.getElementById("writerStatus"),
+      animateBtn: document.getElementById("animateBtn"),
+      quizBtn: document.getElementById("quizBtn"),
+      toggleOutlineBtn: document.getElementById("toggleOutlineBtn"),
+      resetWriterBtn: document.getElementById("resetWriterBtn"),
+      tableSummary: document.getElementById("tableSummary"),
+      vocabTableBody: document.getElementById("vocabTableBody"),
+      toastContainer: document.getElementById("toastContainer"),
+      confirmModal: document.getElementById("confirmModal"),
+      confirmTitle: document.getElementById("confirmTitle"),
+      confirmMessage: document.getElementById("confirmMessage"),
+      confirmCancelBtn: document.getElementById("confirmCancelBtn"),
+      confirmOkBtn: document.getElementById("confirmOkBtn"),
+    };
+
+    /* =========================================================================
+       HELPERS & PERSISTENCE
+    ========================================================================= */
+    function getActiveData() {
+      return state.activeTab === "leipzig" ? LEIPZIG_DATA : RYI_DATA;
     }
 
-    function renderWriters(word) {
-        const target = document.getElementById('character-target');
-        target.innerHTML = ''; 
-        writers = [];
+    function progressKey(tab, id) {
+      return `${tab}:${id}`;
+    }
 
-        for (let i = 0; i < word.length; i++) {
-            let div = document.createElement('div');
-            div.className = 'writer-box';
-            target.appendChild(div);
+    function getStatus(id, tab = state.activeTab) {
+      return state.progress[progressKey(tab, id)] || "unseen";
+    }
 
-            // Dynamically resize character box for longer binomials/phrases
-            let size = word.length > 2 ? 100 : 150; 
+    function setStatus(id, status, tab = state.activeTab) {
+      state.progress[progressKey(tab, id)] = status;
+      saveState();
+    }
 
-            let writer = HanziWriter.create(div, word[i], {
-                width: size,
-                height: size,
-                padding: 10,
-                showOutline: true,
-                strokeAnimationSpeed: 1,
-                delayBetweenStrokes: 100,
-                radicalColor: '#168F16' 
-            });
-            writers.push(writer);
+    function stripDiacritics(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightTargetWord(sentence, target) {
+      const safeS = escapeHtml(sentence);
+      const safeT = escapeHtml(target);
+      if (!safeT) return safeS;
+      const escaped = safeT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return safeS.replace(new RegExp(escaped, "g"), `<span class="highlight-term">${safeT}</span>`);
+    }
+
+    function extractDrawableChars(text) {
+      // Keep only CJK Unified Ideographs / skip punctuation like … or spaces
+      return Array.from(String(text || "")).filter(ch => /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(ch));
+    }
+
+    function showToast(msg, tone = "ink") {
+      const colors = {
+        ink: "bg-ink text-white",
+        jade: "bg-jade text-white",
+        ochre: "bg-ochre text-white",
+        cinnabar: "bg-cinnabar text-white"
+      };
+      const div = document.createElement("div");
+      div.className = `${colors[tone] || colors.ink} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 opacity-0 translate-y-2`;
+      div.textContent = msg;
+      el.toastContainer.appendChild(div);
+      requestAnimationFrame(() => div.classList.remove("opacity-0", "translate-y-2"));
+      setTimeout(() => {
+        div.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => div.remove(), 300);
+      }, 2400);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.progress && typeof parsed.progress === "object") state.progress = parsed.progress;
+          if (parsed.activeTab === "leipzig" || parsed.activeTab === "ryi") state.activeTab = parsed.activeTab;
+          if (typeof parsed.showPinyinFront === "boolean") state.showPinyinFront = parsed.showPinyinFront;
         }
+      } catch (e) {
+        console.warn("Failed to load localStorage:", e);
+      }
     }
 
-    function flipCard() { card.classList.toggle('is-flipped'); }
-    function nextCard() { currentIndex = (currentIndex + 1) % vocab.length; updateCard(); }
-    function prevCard() { currentIndex = (currentIndex - 1 + vocab.length) % vocab.length; updateCard(); }
-    document.getElementById('scene').addEventListener('click', flipCard);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          activeTab: state.activeTab,
+          showPinyinFront: state.showPinyinFront
+        }));
+      } catch (e) {
+        console.warn("Failed to save localStorage:", e);
+      }
+    }
 
-    function animateStrokes() {
-        writers.forEach(writer => {
-            writer.cancelQuiz();
-            writer.animateCharacter();
+    /* =========================================================================
+       TAB & DROPDOWN UI
+    ========================================================================= */
+    function updateTabStyling() {
+      const tabs = [el.tabLeipzig, el.tabRyi];
+      tabs.forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        const badge = btn.querySelector(".tab-badge");
+        if (active) {
+          btn.className = "primary-tab relative px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-t-xl border border-borderwarm border-b-0 bg-parchment text-ink -mb-px z-10 transition whitespace-nowrap flex items-center gap-2";
+          if (badge) badge.className = "tab-badge px-2 py-0.5 rounded-full text-[11px] font-bold bg-cinnabar text-white";
+        } else {
+          btn.className = "primary-tab relative px-4 sm:px-5 py-2.5 text-sm font-medium rounded-t-xl border border-transparent bg-transparent text-slatewarm hover:text-ink hover:bg-parchment/50 transition whitespace-nowrap flex items-center gap-2";
+          if (badge) badge.className = "tab-badge px-2 py-0.5 rounded-full text-[11px] font-bold bg-borderwarm/70 text-slatewarm";
+        }
+      });
+    }
+
+    function populateSectionDropdown() {
+      el.sectionDropdown.innerHTML = "";
+      if (state.activeTab === "leipzig") {
+        const options = [
+          { val: "all", label: "All Examples (77)" },
+          { val: "lesson:1", label: "Lesson 1 (31)" },
+          { val: "lesson:2", label: "Lesson 2 (49)" },
+          { val: "ex:1.1", label: "Ex. 1.1" },
+          { val: "ex:1.2", label: "Ex. 1.2" },
+          { val: "ex:1.3", label: "Ex. 1.3" },
+          { val: "ex:1.4", label: "Ex. 1.4" },
+          { val: "ex:1.5", label: "Ex. 1.5" },
+          { val: "ex:1.6", label: "Ex. 1.6" },
+          { val: "ex:1.7", label: "Ex. 1.7" },
+          { val: "ex:1.8", label: "Ex. 1.8" },
+          { val: "ex:1.9", label: "Ex. 1.9" },
+          { val: "ex:2.1", label: "Ex. 2.1" },
+          { val: "ex:2.2", label: "Ex. 2.2" },
+          { val: "ex:2.3", label: "Ex. 2.3" },
+          { val: "ex:2.4", label: "Ex. 2.4" },
+          { val: "ex:2.5", label: "Ex. 2.5" },
+          { val: "ex:2.6", label: "Ex. 2.6" },
+          { val: "ex:2.7", label: "Ex. 2.7" }
+        ];
+        options.forEach(o => {
+          const opt = document.createElement("option");
+          opt.value = o.val;
+          opt.textContent = o.label;
+          el.sectionDropdown.appendChild(opt);
         });
-    }
-    
-    function startQuiz() {
-        writers.forEach(writer => {
-            writer.quiz({
-                onMistake: function(strokeData) {
-                    console.log('Mistake on stroke', strokeData.strokeNum);
-                },
-                onComplete: function(summaryData) {
-                    console.log('Character finished!');
-                }
-            });
+      } else {
+        const allOpt = document.createElement("option");
+        allOpt.value = "all";
+        allOpt.textContent = "All Sections (227)";
+        el.sectionDropdown.appendChild(allOpt);
+        RYI_SECTIONS.forEach(sec => {
+          const count = RYI_DATA.filter(x => x.section === sec).length;
+          const opt = document.createElement("option");
+          opt.value = sec;
+          opt.textContent = `${sec} (${count})`;
+          el.sectionDropdown.appendChild(opt);
         });
+      }
+      el.sectionDropdown.value = state.sectionFilter;
     }
 
-    document.addEventListener('keydown', (e) => {
-        if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-        else if (e.code === 'ArrowRight') { nextCard(); }
-        else if (e.code === 'ArrowLeft') { prevCard(); }
+    function updateStatusChips() {
+      el.statusChips.forEach(btn => {
+        const active = btn.dataset.status === state.statusFilter;
+        const st = btn.dataset.status;
+        if (active) {
+          let cls = "bg-ink text-white border-ink";
+          if (st === "mastered") cls = "bg-jade text-white border-jade";
+          else if (st === "reviewing") cls = "bg-ochre text-white border-ochre";
+          else if (st === "learning") cls = "bg-cinnabar text-white border-cinnabar";
+          btn.className = `status-chip px-3 py-1 rounded-full text-xs font-semibold border transition ${cls}`;
+        } else {
+          btn.className = "status-chip px-3 py-1 rounded-full text-xs font-semibold border transition bg-parchment/70 text-slatewarm border-borderwarm hover:border-ink/40 hover:text-ink";
+        }
+      });
+    }
+
+    function updateProgressStats() {
+      const data = getActiveData();
+      const total = data.length;
+      let mastered = 0, reviewing = 0, learning = 0;
+      data.forEach(item => {
+        const s = getStatus(item.id);
+        if (s === "mastered") mastered++;
+        else if (s === "reviewing") reviewing++;
+        else if (s === "learning") learning++;
+      });
+      const unseen = total - mastered - reviewing - learning;
+      el.countMastered.textContent = mastered;
+      el.countReviewing.textContent = reviewing;
+      el.countLearning.textContent = learning;
+      el.countUnseen.textContent = unseen;
+      el.barMastered.style.width = `${(mastered / total) * 100}%`;
+      el.barReviewing.style.width = `${(reviewing / total) * 100}%`;
+      el.barLearning.style.width = `${(learning / total) * 100}%`;
+    }
+
+    /* =========================================================================
+       FILTERING & SHUFFLE
+    ========================================================================= */
+    function buildFilteredDeck(keepId = null) {
+      const data = getActiveData();
+      const qRaw = state.searchQuery.trim().toLowerCase();
+      const qNorm = stripDiacritics(qRaw);
+
+      let list = data.filter(item => {
+        // Section / Example dropdown
+        if (state.sectionFilter !== "all") {
+          if (state.activeTab === "leipzig") {
+            if (state.sectionFilter.startsWith("lesson:")) {
+              const l = state.sectionFilter.split(":")[1];
+              if (!item.lessons.includes(l)) return false;
+            } else if (state.sectionFilter.startsWith("ex:")) {
+              const exNum = state.sectionFilter.split(":")[1];
+              if (!item.meta.includes(exNum)) return false;
+            }
+          } else {
+            if (item.section !== state.sectionFilter) return false;
+          }
+        }
+        // Status filter
+        if (state.statusFilter !== "all" && getStatus(item.id) !== state.statusFilter) return false;
+        // Diacritic-insensitive search
+        if (qRaw) {
+          const hay = [
+            item.chars,
+            item.pinyin,
+            stripDiacritics(item.pinyin),
+            item.meaning,
+            stripDiacritics(item.meaning),
+            item.meta || item.section || "",
+            item.example || "",
+            item.slide || ""
+          ].join(" ").toLowerCase();
+          if (!hay.includes(qRaw) && !hay.includes(qNorm)) return false;
+        }
+        return true;
+      });
+
+      if (state.isShuffled && list.length > 1) {
+        list = [...list];
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+
+      state.filteredDeck = list;
+      if (keepId) {
+        const idx = list.findIndex(x => x.id === keepId);
+        state.currentIndex = idx >= 0 ? idx : 0;
+      } else if (state.currentIndex >= list.length) {
+        state.currentIndex = 0;
+      }
+      render();
+    }
+
+    function applyStatusBadge(badgeEl, status) {
+      if (status === "mastered") {
+        badgeEl.textContent = "Mastered";
+        badgeEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-jade/15 text-jade";
+      } else if (status === "reviewing") {
+        badgeEl.textContent = "Reviewing";
+        badgeEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-ochre/15 text-ochre";
+      } else if (status === "learning") {
+        badgeEl.textContent = "Still Learning";
+        badgeEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cinnabar/15 text-cinnabar";
+      } else {
+        badgeEl.textContent = "Unseen";
+        badgeEl.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-parchment text-slatewarm";
+      }
+    }
+
+    /* =========================================================================
+       RENDER FLASHCARD & HANZIWRITER
+    ========================================================================= */
+    function renderFlashcard() {
+      const item = state.filteredDeck[state.currentIndex];
+      if (!item) return;
+
+      el.cardCounter.textContent = `${state.currentIndex + 1} / ${state.filteredDeck.length}`;
+      const status = getStatus(item.id);
+      const badgeText = state.activeTab === "leipzig"
+        ? item.meta
+        : `${item.section} · ${item.slide}`;
+
+      el.frontBadge.textContent = badgeText;
+      el.backBadge.textContent = badgeText;
+      applyStatusBadge(el.frontStatusBadge, status);
+      applyStatusBadge(el.backStatusBadge, status);
+
+      el.frontHanzi.textContent = item.chars;
+      el.frontIdLabel.textContent = item.id;
+      el.frontHintPinyin.textContent = item.pinyin;
+      el.frontHintPinyin.classList.toggle("hidden", !state.showPinyinFront);
+
+      el.backHanzi.textContent = item.chars;
+      el.backPinyin.textContent = item.pinyin;
+      el.backMeaning.textContent = item.meaning;
+      el.backIdLabel.textContent = item.id;
+
+      if (state.activeTab === "leipzig" && item.example) {
+        el.backExampleContainer.classList.remove("hidden");
+        el.backExample.innerHTML = highlightTargetWord(item.example, item.chars);
+        el.backSource.textContent = "Source: Leipzig Chinese Reading (長阿含經)";
+      } else {
+        el.backExampleContainer.classList.add("hidden");
+        el.backSource.textContent = `Source: RYI Fall Semester 2026 (${item.slide})`;
+      }
+
+      el.cardInner.classList.toggle("is-flipped", state.isFlipped);
+
+      // Sync HanziWriter panel (skipping punctuation like …)
+      const drawable = extractDrawableChars(item.chars);
+      state.activeCharIndex = 0;
+      renderCharSelector(drawable);
+      loadHanziWriter(drawable[0] || item.chars[0]);
+    }
+
+    function renderCharSelector(chars) {
+      el.charSelector.innerHTML = "";
+      chars.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = ch;
+        const active = idx === state.activeCharIndex;
+        btn.className = `w-10 h-10 rounded-xl font-serifTC text-xl font-semibold transition border ${
+          active ? "bg-ink text-white border-ink shadow-sm" : "bg-parchment/70 text-ink border-borderwarm hover:border-ink/40"
+        }`;
+        btn.addEventListener("click", () => {
+          state.activeCharIndex = idx;
+          renderCharSelector(chars);
+          loadHanziWriter(ch);
+        });
+        el.charSelector.appendChild(btn);
+      });
+    }
+
+    function showWriterFallback(char, reason) {
+      el.hanziWriterTarget.innerHTML = "";
+      el.fallbackChar.textContent = char;
+      el.fallbackMsg.textContent = reason || "Stroke data unavailable for this variant in hanzi-writer-data.";
+      const suggestion = VARIANT_SUGGESTIONS[char];
+      if (suggestion) {
+        el.tryVariantBtn.classList.remove("hidden");
+        el.tryVariantBtn.textContent = suggestion.label;
+        el.tryVariantBtn.onclick = () => loadHanziWriter(suggestion.alt);
+      } else {
+        el.tryVariantBtn.classList.add("hidden");
+      }
+      el.writerFallback.classList.remove("hidden");
+      el.writerStatus.textContent = "";
+    }
+
+    function loadHanziWriter(char) {
+      el.hanziWriterTarget.innerHTML = "";
+      el.writerFallback.classList.add("hidden");
+      el.writerStatus.textContent = "";
+      state.writerInstance = null;
+
+      if (!window.HanziWriter) {
+        showWriterFallback(char, "HanziWriter library failed to load offline.");
+        return;
+      }
+
+      try {
+        const size = window.innerWidth < 640 ? 220 : 240;
+        state.writerInstance = HanziWriter.create("hanziWriterTarget", char, {
+          width: size,
+          height: size,
+          padding: 14,
+          strokeAnimationSpeed: 1,
+          delayBetweenStrokes: 180,
+          strokeColor: "#231F20",
+          radicalColor: "#9E2A2B",
+          outlineColor: "#DFD5C3",
+          showOutline: state.showOutline,
+          showCharacter: true,
+          onLoadCharDataError: () => showWriterFallback(char)
+        });
+      } catch (e) {
+        showWriterFallback(char);
+      }
+    }
+
+    /* =========================================================================
+       RENDER TABLE VIEW
+    ========================================================================= */
+    function renderTable() {
+      const rows = [...state.filteredDeck];
+      const rank = { learning: 1, reviewing: 2, unseen: 3, mastered: 4 };
+      rows.sort((a, b) => {
+        let va, vb;
+        if (state.sortCol === "status") {
+          va = rank[getStatus(a.id)];
+          vb = rank[getStatus(b.id)];
+        } else if (state.sortCol === "group") {
+          va = (a.meta || a.section || "").toLowerCase();
+          vb = (b.meta || b.section || "").toLowerCase();
+        } else {
+          va = (a[state.sortCol] || "").toLowerCase();
+          vb = (b[state.sortCol] || "").toLowerCase();
+        }
+        if (va < vb) return state.sortAsc ? -1 : 1;
+        if (va > vb) return state.sortAsc ? 1 : -1;
+        return a.id.localeCompare(b.id);
+      });
+
+      el.tableSummary.textContent = `Showing ${rows.length} ${rows.length === 1 ? "entry" : "entries"}`;
+      el.vocabTableBody.innerHTML = "";
+
+      rows.forEach(item => {
+        const status = getStatus(item.id);
+        let pill = `<span class="px-2 py-0.5 rounded-full text-xs bg-parchment text-slatewarm">Unseen</span>`;
+        if (status === "mastered") pill = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-jade/15 text-jade">Mastered</span>`;
+        else if (status === "reviewing") pill = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-ochre/15 text-ochre">Reviewing</span>`;
+        else if (status === "learning") pill = `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-cinnabar/15 text-cinnabar">Learning</span>`;
+
+        const grp = state.activeTab === "leipzig" ? item.meta : `${item.section} · ${item.slide}`;
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-parchment/60 transition cursor-pointer";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-serifTC text-lg font-semibold text-ink whitespace-nowrap">${escapeHtml(item.chars)}</td>
+          <td class="py-3 px-4 text-cinnabar font-medium whitespace-nowrap">${escapeHtml(item.pinyin)}</td>
+          <td class="py-3 px-4 text-ink text-xs sm:text-sm max-w-md">${escapeHtml(item.meaning)}</td>
+          <td class="py-3 px-4 text-xs text-slatewarm whitespace-nowrap">${escapeHtml(grp)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${pill}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-borderwarm bg-surface text-ink hover:bg-cinnabar hover:text-white hover:border-cinnabar transition">Practice</button>
+          </td>
+        `;
+        tr.addEventListener("click", () => {
+          const idx = state.filteredDeck.findIndex(x => x.id === item.id);
+          if (idx >= 0) state.currentIndex = idx;
+          state.isFlipped = false;
+          setView("flashcards");
+        });
+        el.vocabTableBody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      updateProgressStats();
+      const hasItems = state.filteredDeck.length > 0;
+      el.emptyState.classList.toggle("hidden", hasItems);
+      if (!hasItems) {
+        el.flashcardView.classList.add("hidden");
+        el.tableView.classList.add("hidden");
+        return;
+      }
+      if (state.activeView === "flashcards") {
+        el.flashcardView.classList.remove("hidden");
+        el.tableView.classList.add("hidden");
+        renderFlashcard();
+      } else {
+        el.flashcardView.classList.add("hidden");
+        el.tableView.classList.remove("hidden");
+        renderTable();
+      }
+    }
+
+    function setView(view) {
+      state.activeView = view;
+      if (view === "flashcards") {
+        el.viewFlashcardsBtn.className = "flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-sm transition";
+        el.viewTableBtn.className = "flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slatewarm hover:text-ink transition";
+      } else {
+        el.viewTableBtn.className = "flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-sm transition";
+        el.viewFlashcardsBtn.className = "flex-1 md:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slatewarm hover:text-ink transition";
+      }
+      render();
+    }
+
+    function switchTab(tab) {
+      if (state.activeTab === tab) return;
+      state.activeTab = tab;
+      state.sectionFilter = "all";
+      state.statusFilter = "all";
+      state.searchQuery = "";
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      el.searchInput.value = "";
+      saveState();
+      updateTabStyling();
+      populateSectionDropdown();
+      updateStatusChips();
+      buildFilteredDeck();
+    }
+
+    function rateCurrent(status) {
+      const item = state.filteredDeck[state.currentIndex];
+      if (!item) return;
+      setStatus(item.id, status);
+      const label = status === "mastered" ? "Mastered" : status === "reviewing" ? "Reviewing" : "Still Learning";
+      showToast(`"${item.chars}" marked ${label}`, status === "mastered" ? "jade" : status === "reviewing" ? "ochre" : "cinnabar");
+
+      if (state.statusFilter !== "all" && state.statusFilter !== status) {
+        buildFilteredDeck();
+      } else {
+        updateProgressStats();
+        if (state.currentIndex < state.filteredDeck.length - 1) {
+          state.currentIndex++;
+          state.isFlipped = false;
+        }
+        renderFlashcard();
+      }
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+    ========================================================================= */
+    el.tabLeipzig.addEventListener("click", () => switchTab("leipzig"));
+    el.tabRyi.addEventListener("click", () => switchTab("ryi"));
+
+    el.sectionDropdown.addEventListener("change", e => {
+      state.sectionFilter = e.target.value;
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      buildFilteredDeck();
     });
 
-    updateCard();
-</script>
+    el.searchInput.addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      buildFilteredDeck();
+    });
 
+    el.statusChips.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.statusFilter = btn.dataset.status;
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        updateStatusChips();
+        buildFilteredDeck();
+      });
+    });
+
+    el.clearFiltersBtn.addEventListener("click", () => {
+      state.sectionFilter = "all";
+      state.statusFilter = "all";
+      state.searchQuery = "";
+      el.sectionDropdown.value = "all";
+      el.searchInput.value = "";
+      updateStatusChips();
+      buildFilteredDeck();
+    });
+
+    el.shuffleBtn.addEventListener("click", () => {
+      state.isShuffled = !state.isShuffled;
+      el.shuffleLabel.textContent = state.isShuffled ? "Shuffled" : "Shuffle";
+      el.shuffleBtn.classList.toggle("bg-ink", state.isShuffled);
+      el.shuffleBtn.classList.toggle("text-white", state.isShuffled);
+      el.shuffleBtn.classList.toggle("bg-surface", !state.isShuffled);
+      el.shuffleBtn.classList.toggle("text-ink", !state.isShuffled);
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      buildFilteredDeck();
+      showToast(state.isShuffled ? "Deck shuffled" : "Restored original order");
+    });
+
+    el.viewFlashcardsBtn.addEventListener("click", () => setView("flashcards"));
+    el.viewTableBtn.addEventListener("click", () => setView("table"));
+
+    el.toggleHintPinyin.addEventListener("change", () => {
+      state.showPinyinFront = el.toggleHintPinyin.checked;
+      saveState();
+      el.frontHintPinyin.classList.toggle("hidden", !state.showPinyinFront);
+    });
+
+    el.cardInner.addEventListener("click", () => {
+      state.isFlipped = !state.isFlipped;
+      el.cardInner.classList.toggle("is-flipped", state.isFlipped);
+    });
+
+    el.prevBtn.addEventListener("click", () => {
+      if (!state.filteredDeck.length) return;
+      state.currentIndex = (state.currentIndex - 1 + state.filteredDeck.length) % state.filteredDeck.length;
+      state.isFlipped = false;
+      renderFlashcard();
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (!state.filteredDeck.length) return;
+      state.currentIndex = (state.currentIndex + 1) % state.filteredDeck.length;
+      state.isFlipped = false;
+      renderFlashcard();
+    });
+
+    el.markLearningBtn.addEventListener("click", () => rateCurrent("learning"));
+    el.markReviewingBtn.addEventListener("click", () => rateCurrent("reviewing"));
+    el.markMasteredBtn.addEventListener("click", () => rateCurrent("mastered"));
+
+    // HanziWriter controls
+    el.animateBtn.addEventListener("click", () => {
+      if (!state.writerInstance) return;
+      el.writerStatus.textContent = "Animating stroke order…";
+      state.writerInstance.animateCharacter({
+        onComplete: () => { el.writerStatus.textContent = "Animation complete"; }
+      });
+    });
+
+    el.quizBtn.addEventListener("click", () => {
+      if (!state.writerInstance) return;
+      el.writerStatus.textContent = "Draw each stroke inside the 米字格 grid!";
+      state.writerInstance.quiz({
+        onMistake: () => { el.writerStatus.textContent = "Try that stroke again — follow the guide."; },
+        onCorrectStroke: d => { el.writerStatus.textContent = `Good! ${d.strokesRemaining} stroke${d.strokesRemaining === 1 ? "" : "s"} left.`; },
+        onComplete: () => { el.writerStatus.textContent = "Character complete! Well done."; }
+      });
+    });
+
+    el.toggleOutlineBtn.addEventListener("click", () => {
+      state.showOutline = !state.showOutline;
+      el.toggleOutlineBtn.textContent = state.showOutline ? "Hide Outline" : "Show Outline";
+      if (!state.writerInstance) return;
+      if (state.showOutline) state.writerInstance.showOutline();
+      else state.writerInstance.hideOutline();
+    });
+
+    el.resetWriterBtn.addEventListener("click", () => {
+      const item = state.filteredDeck[state.currentIndex];
+      if (!item) return;
+      const drawable = extractDrawableChars(item.chars);
+      loadHanziWriter(drawable[state.activeCharIndex] || drawable[0] || item.chars[0]);
+    });
+
+    // Export / Import JSON Progress
+    el.exportBtn.addEventListener("click", () => {
+      try {
+        const blob = new Blob([JSON.stringify({ progress: state.progress, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "satori_lcb_progress.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Progress exported as JSON", "jade");
+      } catch (e) {
+        showToast("Export failed", "cinnabar");
+      }
+    });
+
+    el.importBtn.addEventListener("click", () => el.importFileInput.click());
+    el.importFileInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target?.result || "{}"));
+          if (parsed.progress && typeof parsed.progress === "object") {
+            state.progress = { ...state.progress, ...parsed.progress };
+            saveState();
+            buildFilteredDeck();
+            showToast("Progress imported successfully", "jade");
+          } else {
+            showToast("Invalid progress file format", "cinnabar");
+          }
+        } catch (err) {
+          showToast("Could not read JSON file", "cinnabar");
+        }
+        el.importFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset active tab modal
+    el.resetTabBtn.addEventListener("click", () => {
+      const name = state.activeTab === "leipzig" ? "Leipzig Chinese Reading" : "RYI Fall Semester 2026";
+      el.confirmTitle.textContent = `Reset "${name}"?`;
+      el.confirmMessage.textContent = `This will clear all saved statuses for ${name} while keeping the other tab untouched.`;
+      el.confirmModal.classList.remove("hidden");
+      el.confirmModal.classList.add("flex");
+    });
+    el.confirmCancelBtn.addEventListener("click", () => {
+      el.confirmModal.classList.add("hidden");
+      el.confirmModal.classList.remove("flex");
+    });
+    el.confirmOkBtn.addEventListener("click", () => {
+      const prefix = `${state.activeTab}:`;
+      Object.keys(state.progress).forEach(k => {
+        if (k.startsWith(prefix)) delete state.progress[k];
+      });
+      saveState();
+      el.confirmModal.classList.add("hidden");
+      el.confirmModal.classList.remove("flex");
+      buildFilteredDeck();
+      showToast("Active tab progress cleared");
+    });
+
+    // Table Sorting
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.sort;
+        if (state.sortCol === col) state.sortAsc = !state.sortAsc;
+        else { state.sortCol = col; state.sortAsc = true; }
+        renderTable();
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+      if (!el.confirmModal.classList.contains("hidden")) return;
+      if (state.activeView !== "flashcards" || !state.filteredDeck.length) return;
+
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        state.isFlipped = !state.isFlipped;
+        el.cardInner.classList.toggle("is-flipped", state.isFlipped);
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        el.nextBtn.click();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        el.prevBtn.click();
+      } else if (e.key === "1") {
+        e.preventDefault();
+        rateCurrent("learning");
+      } else if (e.key === "2") {
+        e.preventDefault();
+        rateCurrent("reviewing");
+      } else if (e.key === "3") {
+        e.preventDefault();
+        rateCurrent("mastered");
+      } else if (e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        el.shuffleBtn.click();
+      }
+    });
+
+    /* =========================================================================
+       BOOT
+    ========================================================================= */
+    loadState();
+    el.toggleHintPinyin.checked = state.showPinyinFront;
+    updateTabStyling();
+    populateSectionDropdown();
+    updateStatusChips();
+    buildFilteredDeck();
+  </script>
 </body>
 </html>
